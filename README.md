@@ -14,8 +14,8 @@ version uses Python and **GTK 3** and is packaged for **NixOS**. Free software u
 * **Days of the Week** and **Months of the Year**, each in its own section.
 * **Sound It Out**: sounding out, rhyming and spelling 48 short words like cat, mat and dog.
 * **Nursery Rhymes**: sixteen rhymes to hear and finish.
-* **Story Time**: ten picture books, read aloud with a different voice for each kind of character,
-  with questions.
+* **Story Time**: ten picture books and sixteen nursery rhymes, read by one of four A.I. voices, by
+  the voices on your device, or by your screen reader. Characters in the books have their own voices.
 * **Animals**, **My Body**, **Weather and Seasons**, and **Opposites**.
 
 Every section but Story Time has three little games for **ages 2 to 5**: Press any key, Find it (pick one of two
@@ -63,6 +63,11 @@ To build them:
 cd mobile/android && nix-shell sdk.nix --run ./build.sh
 nix-shell -p curl unzip zip nsis librsvg imagemagick python3 --run windows/build.sh
 ```
+
+## Story recordings
+
+The stories were recorded with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), an A.I. voice
+under the Apache License 2.0. To record them again, see `tools/record_stories.py`.
 
 ## License
 

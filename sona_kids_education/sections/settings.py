@@ -16,6 +16,7 @@ from gi.repository import Gtk  # noqa: E402
 from ..common import (THEMES, PageSection, body_label, button_row, make_button,
                       set_a11y, set_group)
 from ..content import CATEGORIES
+from ..recording import READERS
 from ..speech import list_voices
 from ..play import star_words, stars
 
@@ -89,19 +90,24 @@ class SettingsSection(PageSection):
         if combo.get_active() < 0:  # no longer installed
             combo.set_active(0)
         voice_label.set_mnemonic_widget(combo)
-        set_a11y(combo, "Voice", "The voice that reads stories. "
-                 "Your screen reader keeps its own voice.")
+        set_a11y(combo, "Voice", "The computer's own voice for this app. "
+                 "Your screen reader keeps its voice.")
         combo.connect("changed", self.on_voice)
         inner.pack_start(voice_label, False, False, 0)
         inner.pack_start(combo, False, False, 0)
 
-        cast = Gtk.CheckButton.new_with_mnemonic(
-            "Story _characters have different voices")
-        cast.set_active(settings.get("story_voices"))
-        set_a11y(cast, "Story characters have different voices",
-                 "Turn this off to have your screen reader read each page")
-        cast.connect("toggled", self.on_cast)
-        inner.pack_start(cast, False, False, 0)
+        readers = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        set_group(readers, "Who reads the stories")
+        inner.pack_start(body_label("Who reads the stories:"), False, False, 0)
+        inner.pack_start(readers, False, False, 0)
+        radio_group = None
+        for key, words in READERS:
+            radio = Gtk.RadioButton.new_with_label_from_widget(
+                radio_group, words)
+            radio_group = radio_group or radio
+            radio.set_active(key == settings.get("reader"))
+            radio.connect("toggled", self.on_reader, key, words)
+            readers.pack_start(radio, False, False, 0)
 
         scale_label = Gtk.Label.new_with_mnemonic("Voice spee_d:")
         scale_label.set_xalign(0)
@@ -212,10 +218,10 @@ class SettingsSection(PageSection):
         self.ctx.speaker.set_voice(voice)
         self.ctx.speaker.say("Hello! This is my voice.", force=True)
 
-    def on_cast(self, button):
-        on = button.get_active()
-        self.ctx.settings.set("story_voices", on)
-        self.ctx.say("Story voices are %s." % ("on" if on else "off"))
+    def on_reader(self, radio, key, words):
+        if radio.get_active():
+            self.ctx.settings.set("reader", key)
+            self.ctx.say("%s will read the stories." % words)
 
     def on_rate(self, scale):
         rate = int(scale.get_value())

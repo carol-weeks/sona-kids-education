@@ -559,7 +559,7 @@ def load_rhymes():
     for mark, rest, line in lines_of("rhymes.txt"):
         parts = [p.strip() for p in rest.split("|")]
         if mark == "# ":
-            books.append(Book(parts[0]))
+            books.append(Book(parts[0], rhyme=True))
             books[-1].pages.append((parts[1], ""))
         elif mark == "? ":
             endings.append((parts[0], parts[1], books[-1].title))
@@ -805,6 +805,7 @@ CATEGORIES = [
              "What word comes last?", "quiz", rhyme_endings)],
             books=RHYMES),
     Category("stories", "Story Time", "Story T_ime",
-             "Choose a book, and it will be read to you", "", [],
-             [b.game for b in STORIES], STORIES),
+             "Choose a story book or a nursery rhyme, and it will be read "
+             "to you", "", [],
+             [b.game for b in STORIES], STORIES + RHYMES),
 ]

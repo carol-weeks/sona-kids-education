@@ -4,6 +4,7 @@
 
 from ..common import Section
 from ..play import GAMES, BookView, CardsView, star_words, stars
+from ..recording import READERS
 
 
 class CategorySection(Section):
@@ -27,7 +28,13 @@ class CategorySection(Section):
         return ", ".join(words)
 
     def show_menu(self):
+        self.choosing = False
         items = []
+        if self.category.books and not self.category.cards:  # Story Time
+            items.append(("_Who reads to me: %s" % dict(READERS)[
+                self.ctx.settings.get("reader")], self.choose_reader,
+                "Choose an A.I. voice, the computer's voices, or your screen "
+                "reader"))
         if self.category.cards:
             items.append(("L_earn: " + self.category.learn, self.open_cards,
                           "%d things to learn" % len(self.category.cards)))
@@ -45,12 +52,38 @@ class CategorySection(Section):
         self._first = self.menu_box.get_children()[1 + self._last]
         super().show_menu()
 
+    def choose_reader(self):
+        now = self.ctx.settings.get("reader")
+
+        def pick(key, words):
+            self.ctx.settings.set("reader", key)
+            self._last = 0
+            self.show_menu()
+            self.ctx.tell("%s will read to you." % words)
+        self.set_menu("Who should read to you?", [
+            (words + (", chosen now" if key == now else ""),
+             lambda k=key, w=words: pick(k, w), None)
+            for key, words in READERS])
+        self.choosing = True
+        self._first = self.menu_box.get_children()[
+            1 + [k for k, _w in READERS].index(now)]
+        super().show_menu()
+
+    def back(self):
+        if getattr(self, "choosing", False) and \
+                self.stack.get_visible_child_name() == "menu":
+            self.show_menu()
+        else:
+            super().back()
+
     def on_show(self):
         self._last = 0
         super().on_show()
 
     def book_label(self, book):
         words = [book.title]
+        if book.rhyme and not self.category.cards:
+            words = ["Nursery rhyme: " + book.title]
         page = self.ctx.progress.bookmarks.get(
             "%s: %s" % (self.title, book.title), 0)
         if page and page < len(book.pages) - 1:

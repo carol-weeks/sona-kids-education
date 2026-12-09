@@ -82,7 +82,7 @@ DEFAULT_SETTINGS = {
     "text_size": 22,
     "theme": "standard",
     "voice": "",  # the computer's own choice
-    "story_voices": True,
+    "reader": "sarah",  # who reads the stories: see recording.py
     "announce_pages": True,
 }
 
@@ -96,6 +96,8 @@ class Settings:
         self.values = dict(DEFAULT_SETTINGS)
         if directory:
             saved = load_json(os.path.join(directory, "settings.json"), {})
+            if saved.pop("story_voices", True) is False:  # version 1.4
+                saved.setdefault("reader", "screen")
             self.values.update(saved)
         if self.values["speech"] is None:
             # If a screen reader is running it already speaks, so avoid double speech.

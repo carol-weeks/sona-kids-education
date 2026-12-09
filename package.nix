@@ -10,6 +10,7 @@
 , gsettings-desktop-schemas
 , speechd
 , espeak-ng
+, gst_all_1
 }:
 
 let
@@ -17,7 +18,7 @@ let
 in
 stdenv.mkDerivation {
   pname = "sona-kids-education";
-  version = "1.4.0";
+  version = "1.5.0";
 
   src = lib.fileset.toSource {
     root = ./.;
@@ -31,6 +32,9 @@ stdenv.mkDerivation {
     adwaita-icon-theme
     gsettings-desktop-schemas
     pythonEnv
+    gst_all_1.gstreamer
+    gst_all_1.gst-plugins-base
+    gst_all_1.gst-plugins-good
   ];
 
   dontBuild = true;

@@ -12,7 +12,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { tell("Could not save. The storage for this app may be full."); } }
 };
 const readerOn = () => !!(native && native.isScreenReaderOn && native.isScreenReaderOn());
-const newUser = () => ({ settings: { voice: "", cast: true, speech: null, rate: 1, size: "large", theme: "" }, quizzes: {}, unfinished: {}, books: {} });
+const newUser = () => ({ settings: { voice: "", reader: "sarah", speech: null, rate: 1, size: "large", theme: "" }, quizzes: {}, unfinished: {}, books: {} });
 // users: [{ name, salt, hash }]. Without a password there is no salt or hash.
 let users = store.get("users", []), user = null, me = newUser();
 function loadUser(name) {
@@ -55,6 +55,28 @@ function voiceList() {
   if (native && native.voices) return JSON.parse(native.voices()).map((v, n) => [v, "Voice " + (n + 1)]);
   return window.speechSynthesis ? speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)).map(v => [v.name, v.name]) : [];
 }
+// The stories were recorded by A.I. voices. The same four, and the same names, are in recording.py.
+const READERS = [["sarah", "A.I. voice Sarah, an American woman"], ["michael", "A.I. voice Michael, an American man"], ["emma", "A.I. voice Emma, a British woman"], ["george", "A.I. voice George, a British man"],
+  ["cast", "The device's own voices"], ["screen", "My screen reader"]];
+let audio = null, playing = 0;
+async function playPages(reader, b, pages, onPage, failed) {
+  const id = ++playing;
+  if (audio) audio.pause();
+  for (const p of pages) {
+    const file = "audio/" + reader + "/" + b.files[p];
+    try {
+      let src = file;
+      if (native && native.speakAs) src = URL.createObjectURL(await (await fetch(file)).blob());  // on Android
+      if (id !== playing) return;
+      if (onPage) onPage(p);
+      audio = audio || new Audio();
+      audio.src = src;
+      await new Promise((yes, no) => { audio.onended = yes; audio.onerror = no; audio.onpause = () => { if (id !== playing) yes(); }; audio.play().catch(no); });
+      if (src !== file) URL.revokeObjectURL(src);
+    } catch (e) { if (id === playing && failed) failed(p); return; }
+    if (id !== playing) return;
+  }
+}
 // Who speaks in a story: [pitch, speed, a name to look for]. n is the narrator, who has the chosen voice.
 const MAN = /\b(david|mark|george|guy|james|ryan|male)\b/i, WOMAN = /\b(zira|hazel|susan|jenny|aria|linda|female)\b/i;
 const ROLES = { n: [1, 1], c: [1.5, 1.05, WOMAN], t: [1.9, 1.1, WOMAN], w: [.5, .9, MAN], m: [.85, 1, MAN], f: [1.15, 1, WOMAN], g: [.95, .9, WOMAN], o: [.7, .85, MAN] };
@@ -72,7 +94,7 @@ function tellStory(parts) {
     speechSynthesis.speak(u);
   }), readerOn() ? 1200 : 50);
 }
-function hush() { clearTimeout(storyTimer); if (native && native.stop) native.stop(); else if (window.speechSynthesis) speechSynthesis.cancel(); }
+function hush() { clearTimeout(storyTimer); playing++; if (audio) audio.pause(); if (native && native.stop) native.stop(); else if (window.speechSynthesis) speechSynthesis.cancel(); }
 // say: the built-in voice only (a screen reader reads the page by itself).
 function say(text) { if (speechOn()) voice(text); }
 // tell: an important message, also put in the live region for screen readers.
@@ -205,19 +227,29 @@ function book(c, b, back) {
   const key = c.name + ": " + b.t, many = b.pages.length > 1, here = () => book(c, b, back);
   let i = me.books[key] || 0; if (i >= b.pages.length - 1) i = 0;  // a finished book starts from the beginning
   const pic = el("div"), count = para(""), text = para("");
-  function show(before) {
+  function show(before, quiet) {
     const [p, x] = b.pages[i];
     count.textContent = "Page " + (i + 1) + " of " + b.pages.length; text.textContent = x;
     pic.textContent = ""; pic.append(picture({ p: ["emoji", p] }));
     next.textContent = i + 1 < b.pages.length ? "Next page" : "Start the book again";
     me.books[key] = i; save();
-    read(before);
+    if (!quiet) read(before);
   }
-  const read = before => me.settings.cast ? tellStory([...(before ? [["n", before]] : []), ...b.parts[i]]) : tell((before || "") + b.pages[i][1]);
+  const R = () => me.settings.reader, voices = before => tellStory([...(before ? [["n", before]] : []), ...b.parts[i]]);
+  function read(before) {
+    hush(); clearTimeout(tellTimer);
+    if (R() === "screen") tell((before || "") + b.pages[i][1]);
+    else if (R() === "cast") voices(before);
+    else storyTimer = setTimeout(() => playPages(R(), b, [i], null, () => voices(before)), readerOn() ? 1200 : 50);  // let a screen reader finish first
+  }
   const move = n => { i = (i + n + b.pages.length) % b.pages.length; show(); };
   const next = button("Next page", () => move(1)); next.classList.add("big");
-  // In the app's own voice, even when a screen reader is on.
-  const whole = button(many ? "Read the whole book to me" : "Read it to me", () => { clearTimeout(tellTimer); tellStory([["n", b.t], ...(me.settings.cast ? b.parts.flat() : b.pages.map(p => ["n", p[1]]))]); });
+  const whole = button(many ? "Read the whole book to me" : "Read it to me again", () => {
+    hush(); clearTimeout(tellTimer);
+    if (R() === "screen") { tell(b.t + ". " + b.pages.map(p => p[1]).join(" ")); return; }
+    const all = () => tellStory([["n", b.t], ...b.parts.flat()]);
+    if (R() === "cast") all(); else playPages(R(), b, b.pages.keys(), n => { i = n; show("", true); }, all);
+  });
   const kids = [pic, count, text];
   if (many) kids.push(next);
   kids.push(whole, button("Stop reading", hush));
@@ -374,6 +406,9 @@ function home() {
     para("Sona Kids Education, version " + CONTENT.version + ". Free software under the GNU GPL, version 3 or later. It comes with no warranty. Source code: github.com/carol-weeks/sona-kids-education")
   ], "Choose what to play.", "Sign out");
 }
+function chooseReader(back) {
+  page("Who should read to you?", back, READERS.map(([k, t]) => button(t + (k === me.settings.reader ? ", chosen now" : ""), () => { me.settings.reader = k; save(); back(); tell(t + " will read to you."); })));
+}
 function category(c) {
   const here = () => category(c);
   const status = g => {
@@ -385,9 +420,10 @@ function category(c) {
     return "Read aloud" + (p && p < b.pages.length - 1 ? ". Continue at page " + (p + 1) : "") + (g ? ". " + starWords(stars(g.score, g.total)) : "");
   };
   page(c.name, home, [para(c.desc + "."),
+    ...(!c.cards.length ? [button("Who reads to me", () => chooseReader(here), READERS.find(x => x[0] === me.settings.reader)[1])] : []),
     ...(c.cards.length ? [button("Learn: " + c.learn, () => cards(c, here))] : []),
     ...c.games.filter(g => !g.book).map(g => button((g.little ? "Ages 2 to 5: " : "Game: ") + g.title, () => play(c, g, here), g.tip + status(g))),
-    ...c.books.map(b => button(b.t, () => book(c, b, here), bookStatus(b)))
+    ...c.books.map(b => button((b.rhyme && !c.cards.length ? "Nursery rhyme: " : "") + b.t, () => book(c, b, here), bookStatus(b)))
   ], "Choose a game.");
 }
 
@@ -416,7 +452,7 @@ function settings() {
       check("speech", "Built-in voice. Turn this off if you use a screen reader.", speechOn())),
     el("label", {}, "Voice", el("select", { onchange: e => { set("voice", e.target.value); voice("Hello! This is my voice."); } },
       ...[["", "The device's own voice"], ...voiceList()].map(([v, t]) => el("option", { value: v, textContent: t, selected: v === s.voice })))),
-    el("label", { className: "opt" }, el("input", { type: "checkbox", checked: s.cast, onchange: e => set("cast", e.target.checked) }), "Story characters have different voices"),
+    options("Who reads the stories", "reader", READERS, s.reader, v => set("reader", v)),
     options("Voice speed", "rate", [[0.7, "Slow"], [1, "Normal"], [1.5, "Fast"], [2, "Very fast"]], s.rate, v => { set("rate", v); voice("This is the voice speed."); }),
     options("Text size", "size", [["", "Normal"], ["large", "Large"], ["xlarge", "Extra large"]], s.size, v => set("size", v)),
     options("Colors", "theme", [["", "Standard"], ["dark", "White on black"], ["light", "Black on white"], ["yellow", "Yellow on black"]], s.theme, v => set("theme", v)),

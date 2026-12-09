@@ -62,7 +62,7 @@ app.whenReady().then(async () => {
     out = await run(`go("Sign in as Sam"); box(0).value = "secret1"; go("Sign in"); await until(() => document.title.startsWith("Home"));
       go("My stars"); seen(); ok(document.body.textContent.includes("you are at question 2"), "saved"); go("Back");
       for (const c of CONTENT.categories) { go(c.name); seen();
-        for (const b of c.books) { go(b.t); seen2(); ok(document.querySelector("svg").textContent, "picture"); for (let n = 1; n < b.pages.length; n++) { go("Next page"); ok(document.activeElement === find(n + 1 < b.pages.length ? "Next page" : "Start the book again"), "book focus"); ok(document.body.textContent.includes(b.pages[n][1]), "page"); }
+        for (const b of c.books) { go((b.rhyme && !c.cards.length ? "Nursery rhyme: " : "") + b.t); seen2(); ok(document.querySelector("svg").textContent, "picture"); for (let n = 1; n < b.pages.length; n++) { go("Next page"); ok(document.activeElement === find(n + 1 < b.pages.length ? "Next page" : "Start the book again"), "book focus"); ok(document.body.textContent.includes(b.pages[n][1]), "page"); }
           if (b.game) { const g = c.games.find(g => g.title === b.game); go("Answer questions, and earn stars"); for (;;) { seen2(); answer(c, g, true); const last = find("See my stars"); (last || find("Next")).click(); if (last) break; } ok(document.body.textContent.includes("3 stars"), "book stars"); quizzes++; go("Back"); seen2(); }
           go("Back"); }
         if (!c.cards.length) { go("Back"); continue; }

@@ -16,6 +16,8 @@ from sona_kids_education import __version__  # noqa: E402
 from sona_kids_education.content import (ABC, CATEGORIES, LETTERS, SOUNDS,  # noqa: E402
                                          WORD_LIST, sounds)
 
+from sona_kids_education.recording import slug  # noqa: E402
+
 
 def game(g):
     out = {"title": g.title, "tip": g.tip, "kind": g.kind, "little": g.little,
@@ -49,7 +51,9 @@ data = {"version": __version__, "sounds": SOUNDS,
             "cards": [{"t": k.title, "x": k.text, "p": k.picture}
                       for k in c.cards],
             "games": [game(g) for g in c.games],
-            "books": [{"t": b.title, "pages": b.pages, "parts": b.parts,
+            "books": [{"t": b.title, "pages": b.pages, "parts": b.parts, "rhyme": b.rhyme,
+                       "files": ["%s-%d.ogg" % (slug(b.title), n + 1)
+                                 for n in range(len(b.pages))],
                        "game": b.game.title if b.game else None}
                       for b in c.books]} for c in CATEGORIES]}
 with open(os.path.join(ROOT, "mobile", "www", "content.js"), "w",

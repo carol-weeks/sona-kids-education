@@ -21,7 +21,7 @@ mv $D/LICENSE $D/LICENSE.electron.txt
 rm -f $D/resources/default_app.asar
 cp ../LICENSE $D/LICENSE-SONA-KIDS-EDUCATION.txt
 cp -r app $D/resources/app
-cp -r ../mobile/www $D/resources/app/www
+cp -rL ../mobile/www $D/resources/app/www
 rsvg-convert -w 256 -h 256 ../data/org.sona.KidsEducation.svg -o build/icon.png
 magick build/icon.png -define icon:auto-resize=256,64,48,32,16 $D/resources/app/icon.ico
 (cd build && zip -qr9 SonaKidsEducation-Windows.zip SonaKidsEducation)

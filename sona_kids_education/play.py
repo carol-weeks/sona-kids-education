@@ -15,6 +15,7 @@ from .common import (alert_label, body_label, button_row, heading,
 from .content import SOUNDS, sounds, spelled
 from .model import Card, Question
 from .picture import Picture
+from .recording import path_of
 
 PRAISE = ["Great job!", "You got it!", "Wonderful!", "Yes!", "Super!"]
 
@@ -160,7 +161,7 @@ class BookView(Gtk.Box):
                                     "The right arrow key works too")
         self.next_btn.set_size_request(-1, 56)
         whole = make_button(
-            "_Read the whole book to me" if many else "_Read it to me",
+            "_Read the whole book to me" if many else "_Read it to me again",
             lambda *_: self.read_all())
         stop = make_button("_Stop reading",
                            lambda *_: self.stop())
@@ -208,20 +209,32 @@ class BookView(Gtk.Box):
         if speak:
             self.read_page(before)
 
-    def read_page(self, before=""):
-        if self.use_voices():
-            pieces = list(self.book.parts[self.index])
-            if before:
-                pieces.insert(0, ("n", before))
-            # Let a screen reader finish naming the button first.
-            self.ctx.speaker.tell_story(
-                pieces, delay=0 if self.ctx.speaker.enabled else 1.2)
-        else:
-            self.ctx.tell(before + self.book.pages[self.index][1])
+    def recordings(self, pages):
+        reader = self.ctx.settings.get("reader")
+        return [path_of(reader, self.book.title, p) for p in pages]
 
-    def use_voices(self):
-        return (self.ctx.speaker.available
-                and self.ctx.settings.get("story_voices"))
+    def read_page(self, before=""):
+        speaker, reader = self.ctx.speaker, self.ctx.settings.get("reader")
+        # Let a screen reader finish naming the button first.
+        delay = 0 if speaker.enabled else 1.2
+        if reader == "screen" or not speaker.available:
+            self.ctx.tell(before + self.book.pages[self.index][1])
+            return
+        speaker.stop()
+        if reader != "cast" and speaker.player.play(
+                self.recordings([self.index]), delay=delay):
+            return
+        pieces = list(self.book.parts[self.index])
+        if before:
+            pieces.insert(0, ("n", before))
+        speaker.tell_story(pieces, delay=delay)
+
+    def turn(self, page, reading):
+        """Turn a page by itself, for those who are looking."""
+        if reading is self.reading and self.get_mapped():
+            self.index = page
+            self.show_page(speak=False)
+        return False
 
     def move(self, step):
         self.reading = None
@@ -232,24 +245,23 @@ class BookView(Gtk.Box):
         self.read_page()
 
     def read_all(self):
-        """In the app's own voice, even when a screen reader is running."""
-        if not self.use_voices():
-            self.ctx.speaker.say(self.book.words(), force=True)
+        """Read every page, turning them along the way."""
+        speaker, reader = self.ctx.speaker, self.ctx.settings.get("reader")
+        speaker.stop()
+        self.reading = reading = object()
+        if reader == "screen" or not speaker.available:
+            self.ctx.tell(self.book.words())
+            return
+        if reader != "cast" and speaker.player.play(
+                self.recordings(range(len(self.book.pages))),
+                lambda n: self.turn(n, reading)):
             return
         pieces, pages = [("n", self.book.title)], [0]
         for number, parts in enumerate(self.book.parts):
             pieces += parts
             pages += [number] * len(parts)
-        # The pages turn by themselves, for those who are looking.
-        self.reading = reading = object()
-        self.ctx.speaker.tell_story(
+        speaker.tell_story(
             pieces, lambda n: GLib.idle_add(self.turn, pages[n], reading))
-
-    def turn(self, page, reading):
-        if reading is self.reading and self.get_mapped():
-            self.index = page
-            self.show_page(speak=False)
-        return False
 
     def on_key(self, _w, event):
         if event.keyval in (Gdk.KEY_Right, Gdk.KEY_Left) and \

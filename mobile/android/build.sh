@@ -7,11 +7,11 @@ set -euo pipefail
 cd "$(dirname "$0")"
 BT=$ANDROID_HOME/build-tools/35.0.0
 JAR=$ANDROID_HOME/platforms/android-35/android.jar
-VERSION_CODE=${VERSION_CODE:-3}
-VERSION_NAME=${VERSION_NAME:-1.4.0}
+VERSION_CODE=${VERSION_CODE:-4}
+VERSION_NAME=${VERSION_NAME:-1.5.0}
 python3 ../../tools/export_content.py
 rm -rf build && mkdir -p build/gen build/classes build/dex build/assets
-cp -r ../www build/assets/www
+cp -rL ../www build/assets/www  # with the recorded stories
 "$BT/aapt2" compile --dir res -o build/res.zip
 "$BT/aapt2" link -I "$JAR" --manifest AndroidManifest.xml --java build/gen -A build/assets \
   --min-sdk-version 26 --target-sdk-version 34 \

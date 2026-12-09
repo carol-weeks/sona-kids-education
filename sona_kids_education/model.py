@@ -39,8 +39,9 @@ class Game:
 class Book:
     """Something to be read aloud: a story, or a rhyme with one page."""
 
-    def __init__(self, title):
+    def __init__(self, title, rhyme=False):
         self.title = title
+        self.rhyme = rhyme
         self.pages = []  # (picture, words)
         self.parts = []  # for each page, a list of (who, words): see content
         self.game = None  # questions about it

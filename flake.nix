@@ -33,6 +33,9 @@
             pkgs.gsettings-desktop-schemas
             pkgs.speechd
             pkgs.espeak-ng
+            pkgs.gst_all_1.gstreamer
+            pkgs.gst_all_1.gst-plugins-base
+            pkgs.gst_all_1.gst-plugins-good
             (pkgs.python3.withPackages (ps: [ ps.pygobject3 ps.pycairo ]))
           ];
         };

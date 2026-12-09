@@ -12,6 +12,8 @@ import socket
 import subprocess
 import threading
 
+from .recording import Player
+
 # The voices in a story: n is the narrator, who has the chosen voice. For the
 # others: parts of voice names to look for, a speech-dispatcher voice type if
 # none is found, and how much to change the pitch and speed.
@@ -234,6 +236,7 @@ class Speaker:
         self.rate = 0  # -100 (slow) .. 100 (fast)
         self.voice = ""  # "module|name", or "" for the computer's own choice
         self._teller = None
+        self.player = Player()
         if os.environ.get("SONA_EDUCATION_SILENT"):
             self._engine = None  # used by the tests
         elif shutil.which("spd-say"):
@@ -314,6 +317,7 @@ class Speaker:
 
     def stop(self):
         """Stop only what this program is saying."""
+        self.player.stop()
         if self._teller is not None:
             self._teller.halt.set()
             self._teller = None
