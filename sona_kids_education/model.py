@@ -25,17 +25,32 @@ class Game:
     """kind is the name of a game in play.GAMES. Little games are for ages
     two to five."""
 
-    def __init__(self, title, label, tip, kind, make, little=False):
+    def __init__(self, title, label, tip, kind, make, little=False,
+                 book=False):
         self.title = title
         self.label = label
         self.tip = tip
         self.kind = kind
         self.little = little
+        self.book = book  # questions about a book, opened from the book
         self.make = make  # returns a fresh list of things to ask
 
 
+class Book:
+    """Something to be read aloud: a story, or a rhyme with one page."""
+
+    def __init__(self, title):
+        self.title = title
+        self.pages = []  # (picture, words)
+        self.game = None  # questions about it
+
+    def words(self):
+        return "%s.\n%s" % (self.title, "\n".join(p[1] for p in self.pages))
+
+
 class Category:
-    def __init__(self, key, name, label, description, learn, cards, games):
+    def __init__(self, key, name, label, description, learn, cards, games,
+                 books=()):
         self.key = key
         self.name = name
         self.label = label
@@ -43,3 +58,4 @@ class Category:
         self.learn = learn
         self.cards = cards
         self.games = games
+        self.books = list(books)

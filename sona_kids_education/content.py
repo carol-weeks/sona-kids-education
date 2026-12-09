@@ -2,9 +2,10 @@
 # Copyright (C) 2026  Sona Kids Education contributors
 """Everything the app teaches, and the questions made from it."""
 
+import os
 import random
 
-from .model import Card, Category, Game, Question
+from .model import Book, Card, Category, Game, Question
 
 ROUNDS = 8
 LITTLE_ROUNDS = 5
@@ -545,6 +546,61 @@ def opposite_quiz(choices=3, rounds=ROUNDS):
     return out
 
 
+# -- Nursery rhymes and stories --------------------------------------------------
+def lines_of(name):
+    path = os.path.join(os.path.dirname(__file__), name)
+    with open(path, encoding="utf-8") as fh:
+        return [(x[:2], x[2:].strip(), x.strip()) for x in fh if x.strip()]
+
+
+def load_rhymes():
+    """Each rhyme: "# title | picture", its lines, and "? start | last word"."""
+    books, endings = [], []
+    for mark, rest, line in lines_of("rhymes.txt"):
+        parts = [p.strip() for p in rest.split("|")]
+        if mark == "# ":
+            books.append(Book(parts[0]))
+            books[-1].pages.append((parts[1], ""))
+        elif mark == "? ":
+            endings.append((parts[0], parts[1], books[-1].title))
+        else:
+            picture, words = books[-1].pages[0]
+            books[-1].pages[0] = (picture, (words + "\n" + line).strip())
+    return books, endings
+
+
+def load_stories():
+    """Each story: "# title", pages that begin with a picture, and questions
+    "? question | right | wrong | wrong"."""
+    books = []
+    for mark, rest, line in lines_of("stories.txt"):
+        if mark == "# ":
+            books.append(Book(rest))
+            books[-1].asks = []
+        elif mark == "? ":
+            books[-1].asks.append([p.strip() for p in rest.split("|")])
+        else:
+            books[-1].pages.append(tuple(line.split(" ", 1)))
+    for book in books:
+        title = "Questions: " + book.title
+        book.game = Game(title, title, "Questions about the story", "quiz",
+                         lambda asks=book.asks: [
+                             ask(q, right, wrong, "Yes, %s." % right)
+                             for q, right, *wrong in asks], book=True)
+    return books
+
+
+RHYMES, ENDINGS = load_rhymes()
+STORIES = load_stories()
+
+
+def rhyme_endings(choices=3, rounds=ROUNDS):
+    words = [e[1] for e in ENDINGS]
+    return [ask("Finish the rhyme. %s..." % start, last, words,
+                "%s %s." % (start, last), choices)
+            for start, last, _title in some(ENDINGS, rounds)]
+
+
 # -- Little games, for ages two to five ----------------------------------------
 def little_letters():
     out = []
@@ -613,9 +669,9 @@ def pair(make):
 
 
 def section(key, name, label, description, learn, cards, small, games,
-            easy=None):
+            easy=None, books=()):
     return Category(key, name, label, description, learn, cards,
-                    little(easy or cards, *small) + games)
+                    little(easy or cards, *small) + games, books)
 
 
 LETTER_CARDS = [letter_card(x) for x in ABC]
@@ -725,4 +781,17 @@ CATEGORIES = [
             ("Easy opposites", "Pick the opposite", pair(opposite_quiz)), [
         Game("Opposite words", "Opposite _words", "What is the opposite?",
              "quiz", opposite_quiz)]),
+    section("rhymes", "Nursery Rhymes", "Nurser_y Rhymes",
+            "Hear and say rhymes like Twinkle, Twinkle, Little Star",
+            "Hear the rhymes one by one",
+            [Card(b.title, b.pages[0][1], ("emoji", b.pages[0][0]), b.title)
+             for b in RHYMES],
+            ("Easy rhyme endings", "Pick the word that ends the rhyme",
+             pair(rhyme_endings)), [
+        Game("Finish the rhyme", "_Finish the rhyme",
+             "What word comes last?", "quiz", rhyme_endings)],
+            books=RHYMES),
+    Category("stories", "Story Time", "Story T_ime",
+             "Choose a book, and it will be read to you", "", [],
+             [b.game for b in STORIES], STORIES),
 ]

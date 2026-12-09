@@ -13,7 +13,7 @@ from gi.repository import Gdk, GLib, Gtk
 from .common import (alert_label, body_label, button_row, heading,
                      make_button, set_a11y, set_group)
 from .content import SOUNDS, sounds, spelled
-from .model import Question
+from .model import Card, Question
 from .picture import Picture
 
 PRAISE = ["Great job!", "You got it!", "Wonderful!", "Yes!", "Super!"]
@@ -137,6 +137,88 @@ class AnyKeyView(CardsView):
                 return True
         self.move(1)
         return True
+
+
+class BookView(Gtk.Box):
+    """A book, read aloud page by page or all at once."""
+
+    def __init__(self, section, book):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        self.section = section
+        self.ctx = section.ctx
+        self.book = book
+        self.name = "%s: %s" % (section.title, book.title)
+        mark = self.ctx.progress.bookmarks.get(self.name, 0)
+        # A book that was finished starts from the beginning.
+        self.index = mark if mark < len(book.pages) - 1 else 0
+        many = len(book.pages) > 1
+        self.counter = body_label()
+        self.picture = Picture()
+        self.text = body_label(focusable=True)
+        self.next_btn = make_button("_Next page", lambda *_: self.move(1),
+                                    "The right arrow key works too")
+        self.next_btn.set_size_request(-1, 56)
+        whole = make_button(
+            "_Read the whole book to me" if many else "_Read it to me",
+            lambda *_: self.read_all())
+        stop = make_button("_Stop reading",
+                           lambda *_: self.ctx.speaker.stop())
+        self.prev_btn = make_button("Go _back one page",
+                                    lambda *_: self.move(-1),
+                                    "The left arrow key works too")
+        again = make_button("_Hear this page again", lambda *_: self.hear())
+        items = [heading(book.title), self.picture, self.counter, self.text]
+        items += [self.next_btn, whole, stop, self.prev_btn, again] if many \
+            else [whole, stop]
+        if book.game:
+            items.append(make_button(
+                "Answer _questions, and earn stars",
+                # After the click ends, as the button itself goes away.
+                lambda *_: GLib.idle_add(self.ask)))
+        for w in items:
+            self.pack_start(w, w is self.picture, True, 0)
+        self.first = self.next_btn if many else whole
+        self.connect("key-press-event", self.on_key)
+        self.show_page(book.title + ". ")
+
+    def start_focus(self):
+        return self.first
+
+    def ask(self):
+        self.ctx.speaker.stop()
+        self.section.open_game(self.book.game)
+        return False
+
+    def show_page(self, before=""):
+        picture, words = self.book.pages[self.index]
+        total = len(self.book.pages)
+        self.counter.set_text("Page %d of %d" % (self.index + 1, total))
+        self.text.set_text(words)
+        set_a11y(self.text, words)
+        self.picture.show_card(Card(self.book.title, "", ("emoji", picture)))
+        self.next_btn.set_label("_Next page" if self.index < total - 1
+                                else "Start the book _again")
+        self.next_btn.set_use_underline(True)
+        self.ctx.progress.keep_bookmark(self.name, self.index)
+        self.ctx.tell(before + words)
+
+    def move(self, step):
+        self.index = (self.index + step) % len(self.book.pages)
+        self.show_page()
+
+    def hear(self):
+        self.ctx.tell(self.book.pages[self.index][1])
+
+    def read_all(self):
+        """In the app's own voice, even when a screen reader is running."""
+        self.ctx.speaker.say(self.book.words(), force=True)
+
+    def on_key(self, _w, event):
+        if event.keyval in (Gdk.KEY_Right, Gdk.KEY_Left) and \
+                len(self.book.pages) > 1 and not self.text.is_focus():
+            self.move(1 if event.keyval == Gdk.KEY_Right else -1)
+            return True
+        return False
 
 
 class GameView(Gtk.Box):

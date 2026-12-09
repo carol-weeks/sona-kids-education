@@ -90,6 +90,7 @@ def check_questions():
             for _ in range(300 if g.kind in ("quiz", "find") else 0):
                 for q in g.make():
                     assert len(set(q.choices)) == (2 if g.little else 3), q.text
+                    assert not q.praise.endswith(".."), q.praise
                     assert "None" not in q.text
 
 
@@ -137,6 +138,36 @@ def run(application):
         pump()
         assert win.stack.get_visible_child() is section
         unlabelled(win)
+        books = section.menu_box.get_children()[-len(c.books):] \
+            if c.books else []
+        for n, book in enumerate(c.books):
+            at = section.menu_box.get_children().index(books[n]) if n == 0 \
+                else at + 1
+            section.menu_box.get_children()[at].clicked()
+            view = section._activity
+            pump()
+            unlabelled(win)
+            assert view.first.is_focus()
+            assert view.picture.get_mapped()
+            assert heard[-1] == "%s. %s" % (book.title, book.pages[0][1])
+            for page in book.pages[1:]:
+                view.next_btn.clicked()
+                assert heard[-1] == page[1] and view.first.is_focus()
+            view.read_all()
+            section.back()
+            pump()
+            assert win.get_focus() is section.menu_box.get_children()[at]
+            if book.game:
+                section.open_book(book)
+                section._activity.ask()
+                play(section._activity)
+                count += 1
+                section.back()
+                assert "3 stars" in section.menu_box.get_children()[
+                    at].get_label()
+        if not c.cards:
+            section.back()
+            continue
         section.menu_box.get_children()[1].clicked()
         view = section._activity
         for card in c.cards:
@@ -203,6 +234,12 @@ def run(application):
                 ("game", lambda: shapes.open_game(shapes.category.games[1])),
                 ("animal", lambda: (win.open_section("animals"),
                                     win.sections["animals"].open_cards())),
+                ("story", lambda: (win.open_section("stories"),
+                                   win.sections["stories"].open_book(
+                                       CATEGORIES[-1].books[8]))),
+                ("rhyme", lambda: (win.open_section("rhymes"),
+                                   win.sections["rhymes"].open_book(
+                                       CATEGORIES[-2].books[0]))),
                 ("word", lambda: (win.open_section("words"),
                                   win.sections["words"].open_cards())),
                 ("spell", lambda: win.sections["words"].open_game(

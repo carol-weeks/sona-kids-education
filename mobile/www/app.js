@@ -176,6 +176,34 @@ function cards(c, back, any) {
   next.focus(); show(any ? "Press any key! " : "");
 }
 
+// ---- Books, read aloud -------------------------------------------------------
+function book(c, b, back) {
+  const key = c.name + ": " + b.t, many = b.pages.length > 1, here = () => book(c, b, back);
+  let i = me.books[key] || 0; if (i >= b.pages.length - 1) i = 0;  // a finished book starts from the beginning
+  const pic = el("div"), count = para(""), text = para("");
+  function show(before) {
+    const [p, x] = b.pages[i];
+    count.textContent = "Page " + (i + 1) + " of " + b.pages.length; text.textContent = x;
+    pic.textContent = ""; pic.append(picture({ p: ["emoji", p] }));
+    next.textContent = i + 1 < b.pages.length ? "Next page" : "Start the book again";
+    me.books[key] = i; save();
+    tell((before || "") + x);
+  }
+  const move = n => { i = (i + n + b.pages.length) % b.pages.length; show(); };
+  const next = button("Next page", () => move(1)); next.classList.add("big");
+  // In the app's own voice, even when a screen reader is on.
+  const whole = button(many ? "Read the whole book to me" : "Read it to me", () => { clearTimeout(tellTimer); voice(b.t + ". " + b.pages.map(p => p[1]).join(" ")); });
+  const kids = [pic, count, text];
+  if (many) kids.push(next);
+  kids.push(whole, button("Stop reading", hush));
+  if (many) kids.push(button("Go back one page", () => move(-1)), button("Hear this page again", () => tell(b.pages[i][1])));
+  const g = b.game && c.games.find(g => g.title === b.game);
+  if (g) kids.push(button("Answer questions, and earn stars", () => play(c, g, here)));
+  page(b.t, back, kids);
+  $("main").onkeydown = e => { if (many && !e.ctrlKey && !e.altKey && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { e.preventDefault(); move(e.key === "ArrowRight" ? 1 : -1); } };
+  (many ? next : whole).focus(); show(b.t + ". ");
+}
+
 // ---- Games -----------------------------------------------------------------
 const stars = (score, total) => score === total ? 3 : score * 4 >= total * 3 ? 2 : 1;
 const starWords = n => n + (n === 1 ? " star" : " stars");
@@ -327,9 +355,14 @@ function category(c) {
     const u = me.unfinished[c.name + ": " + g.title], b = me.quizzes[c.name + ": " + g.title];
     return (u ? ". Keep playing at question " + (u.index + 1) : "") + (b ? ". " + starWords(stars(b.score, b.total)) : "");
   };
+  const bookStatus = b => {
+    const p = me.books[c.name + ": " + b.t] || 0, g = b.game && me.quizzes[c.name + ": " + b.game];
+    return "Read aloud" + (p && p < b.pages.length - 1 ? ". Continue at page " + (p + 1) : "") + (g ? ". " + starWords(stars(g.score, g.total)) : "");
+  };
   page(c.name, home, [para(c.desc + "."),
-    button("Learn: " + c.learn, () => cards(c, here)),
-    ...c.games.map(g => button((g.little ? "Ages 2 to 5: " : "Game: ") + g.title, () => play(c, g, here), g.tip + status(g)))
+    ...(c.cards.length ? [button("Learn: " + c.learn, () => cards(c, here))] : []),
+    ...c.games.filter(g => !g.book).map(g => button((g.little ? "Ages 2 to 5: " : "Game: ") + g.title, () => play(c, g, here), g.tip + status(g))),
+    ...c.books.map(b => button(b.t, () => book(c, b, here), bookStatus(b)))
   ], "Choose a game.");
 }
 

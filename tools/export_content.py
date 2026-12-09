@@ -18,7 +18,8 @@ from sona_kids_education.content import (ABC, CATEGORIES, LETTERS, SOUNDS,  # no
 
 
 def game(g):
-    out = {"title": g.title, "tip": g.tip, "kind": g.kind, "little": g.little}
+    out = {"title": g.title, "tip": g.tip, "kind": g.kind, "little": g.little,
+           "book": g.book}
     if g.kind in ("quiz", "find"):
         # A big pool of the questions that the Linux version makes up.
         pool = {}
@@ -47,7 +48,10 @@ data = {"version": __version__, "sounds": SOUNDS,
             "name": c.name, "desc": c.description, "learn": c.learn,
             "cards": [{"t": k.title, "x": k.text, "p": k.picture}
                       for k in c.cards],
-            "games": [game(g) for g in c.games]} for c in CATEGORIES]}
+            "games": [game(g) for g in c.games],
+            "books": [{"t": b.title, "pages": b.pages,
+                       "game": b.game.title if b.game else None}
+                      for b in c.books]} for c in CATEGORIES]}
 with open(os.path.join(ROOT, "mobile", "www", "content.js"), "w",
           encoding="utf-8") as fh:
     fh.write("// Made by tools/export_content.py. GPL-3.0-or-later.\n")

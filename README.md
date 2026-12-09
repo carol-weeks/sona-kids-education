@@ -13,9 +13,11 @@ version uses Python and **GTK 3** and is packaged for **NixOS**. Free software u
 * **Colors**: eleven colors and what they are like, and mixing colors.
 * **Days of the Week** and **Months of the Year**, each in its own section.
 * **Sound It Out**: sounding out, rhyming and spelling 48 short words like cat, mat and dog.
+* **Nursery Rhymes**: sixteen rhymes to hear and finish.
+* **Story Time**: ten picture books, read aloud, with questions.
 * **Animals**, **My Body**, **Weather and Seasons**, and **Opposites**.
 
-Every section has three little games for **ages 2 to 5**: Press any key, Find it (pick one of two
+Every section but Story Time has three little games for **ages 2 to 5**: Press any key, Find it (pick one of two
 pictures), and an easy question game with two answers.
 
 Each part has cards to learn from and games that earn one to three stars. A wrong answer is
