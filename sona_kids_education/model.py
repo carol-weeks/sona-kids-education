@@ -42,6 +42,7 @@ class Book:
     def __init__(self, title):
         self.title = title
         self.pages = []  # (picture, words)
+        self.parts = []  # for each page, a list of (who, words): see content
         self.game = None  # questions about it
 
     def words(self):

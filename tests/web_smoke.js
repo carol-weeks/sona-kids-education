@@ -50,6 +50,10 @@ app.whenReady().then(async () => {
   let out;
   try {
     await win.loadFile(path.join(W, "index.html"));
+    // Stand in for a phone's voices, and check who says what.
+    await run(`const said = []; let cleared = 0; const nat = window.AppNative;
+      const story = CONTENT.categories.find(c => c.name === "Story Time").books[0];
+      ok(story.parts.length === story.pages.length, "parts"); ok(story.parts[2].some(p => p[0] === "w"), "wolf"); ok(story.parts.flat().every(p => ROLES[p[0]] && p[1]), "roles");`);
     await run(`seen(); go("Create a new profile"); box(0).value = "Sam"; box(1).value = box(2).value = "secret1"; go("Create profile"); await until(() => document.title.startsWith("Home")); seen();
       for (const [cn, gn] of [["Letters", 3], ["Letters", 4], ["Numbers", 3], ["Sound It Out", 3], ["Shapes", 1]]) {
         const c = CONTENT.categories.find(c => c.name === cn), g = c.games[gn];
@@ -72,7 +76,7 @@ app.whenReady().then(async () => {
           ok(n === Math.min(g.rounds, g.pool.length), "rounds " + n + g.title); ok(document.body.textContent.includes("3 stars"), "stars " + g.title); seen(); go("Back"); quizzes++; }
         go("Back"); }
       go("My stars"); seen(); ok(document.querySelectorAll("li").length === quizzes, "lines"); ok(document.body.textContent.includes(3 * quizzes + " stars in all"), "sum"); go("Back");
-      go("Settings"); document.querySelector("input[name=size][value=xlarge]").click(); for (const t of ["dark", "light", "", "yellow"]) { document.querySelector("input[name=theme][value='" + t + "']").click(); looks(); } go("Back");
+      go("Settings"); ok(document.querySelector("select").closest("label").textContent.startsWith("Voice"), "voice"); document.querySelector("input[name=size][value=xlarge]").click(); for (const t of ["dark", "light", "", "yellow"]) { document.querySelector("input[name=theme][value='" + t + "']").click(); looks(); } go("Back");
       go("Shapes"); seen(); go("Ages 2 to 5: Find it"); seen2(); go("Save and leave"); go("Back"); go("Sign out");
       return "OK: " + pages + " pages, " + quizzes + " games";`);
   } catch (e) { out = "FAIL " + e.message; }

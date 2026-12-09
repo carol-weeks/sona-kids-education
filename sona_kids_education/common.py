@@ -81,6 +81,8 @@ DEFAULT_SETTINGS = {
     "rate": 0,
     "text_size": 22,
     "theme": "standard",
+    "voice": "",  # the computer's own choice
+    "story_voices": True,
     "announce_pages": True,
 }
 

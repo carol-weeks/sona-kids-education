@@ -1,4 +1,5 @@
 # The Three Little Pigs
+& c c c w c w c
 🐷 Once upon a time, three little pigs went out to build their houses. The first little pig built his house of straw. Swish, swish, it was done. The second little pig built his house of sticks. Click, clack, it was done.
 🧱 The third little pig built his house of bricks. He worked all day long. "Come and play!" called his brothers. "Not yet," said the third pig. "I want my house to be strong."
 🐺 Along came a big, hungry wolf. He knocked on the straw door. "Little pig, little pig, let me come in!" "Not by the hair of my chinny chin chin!" said the pig. "Then I'll huff, and I'll puff, and I'll blow your house in!" And he huffed, and he puffed, and whoosh! Down came the straw. The little pig ran to the house of sticks.
@@ -9,6 +10,7 @@
 ? Who huffed and puffed? | the wolf | the pig | a bear
 ? How many little pigs were there? | three | one | ten
 # Goldilocks and the Three Bears
+& c c c c c c w f t c
 🐻 Once upon a time, there were three bears. There was a great big Papa Bear, a middle-sized Mama Bear, and a wee little Baby Bear. One morning they made some porridge, but it was too hot. So they went for a walk in the woods.
 🥣 A girl called Goldilocks came to the house. Knock, knock, knock. Nobody was home, so in she went. She tasted the big bowl. "Too hot!" She tasted the middle bowl. "Too cold!" She tasted the little bowl. "Just right!" And she ate it all up.
 🪑 Then Goldilocks sat in the big chair. "Too hard!" She sat in the middle chair. "Too soft!" She sat in the little chair. "Just right!" But, crack! The little chair broke.
@@ -19,6 +21,7 @@
 ? Whose chair did she break? | Baby Bear's | Papa Bear's | Mama Bear's
 ? Which bowl was just right? | the little one | the big one | the middle one
 # The Little Red Hen
+& f m c t f f m c t f f m f m c t f f f m
 🐔 Once there was a little red hen. She lived on a farm with a lazy dog, a sleepy cat, and a noisy duck. One day, she found some grains of wheat.
 🌱 "Who will help me plant the wheat?" she asked. "Not I," said the dog. "Not I," said the cat. "Not I," said the duck. "Then I will do it myself," said the little red hen. And she did.
 🌾 The wheat grew tall. "Who will help me cut the wheat?" she asked. "Not I," said the dog. "Not I," said the cat. "Not I," said the duck. "Then I will do it myself." And she did.
@@ -29,6 +32,7 @@
 ? What did the dog, the cat and the duck say at first? | Not I | Yes please | Hooray
 ? What did the hen find? | wheat | a worm | a shoe
 # The Tortoise and the Hare
+& m o m o m m o
 🐰 Once there was a hare who could run very fast. "I am the fastest of all!" he said, every single day. The animals were tired of hearing it.
 🐢 "I will race you," said the tortoise, in his slow, soft voice. The hare laughed and laughed. "You? You are the slowest one here!" But the tortoise only smiled. "Let us see," he said.
 🏁 Ready, set, go! Zoom! The hare ran so fast that soon he could not hear the tortoise at all. Plod, plod, plod, went the tortoise.
@@ -38,6 +42,7 @@
 ? What did the hare do under a tree? | took a nap | ate lunch | sang a song
 ? What sound did the tortoise make? | plod, plod, plod | zoom | woof
 # The Lion and the Mouse
+& t t w w w
 🦁 A big lion was sleeping in the sun. A tiny mouse ran right over his nose. The lion woke up with a roar, and put his great paw on the mouse's tail.
 🐭 "Please let me go," squeaked the mouse. "Be kind to me, and one day I will help you." The lion laughed. "How could a tiny mouse help a lion?" But he was kind, and he let her go.
 🪢 The next week, the lion walked into a hunter's net. The ropes held him tight. He pulled and he pulled, but he could not get out. He roared a sad, loud roar.
@@ -47,6 +52,7 @@
 ? What did the mouse chew? | ropes | cheese | leaves
 ? What was the lion caught in? | a net | a box | a tree
 # The Gingerbread Man
+& g c f m c c c m m m c
 🍪 An old woman baked a gingerbread man. She gave him raisins for eyes and a smile made of icing. But when she opened the oven, pop! Out he jumped, and away he ran.
 🏃 "Stop!" called the old woman. But the gingerbread man laughed. "Run, run, as fast as you can! You can't catch me, I'm the gingerbread man!"
 🐮 He ran past a cow. "Stop!" mooed the cow. He ran past a horse. "Stop!" neighed the horse. They all ran after him. "Run, run, as fast as you can! You can't catch me, I'm the gingerbread man!"
@@ -57,6 +63,7 @@
 ? Who said, "Hop on my back"? | the fox | the cow | the horse
 ? Why did he not swim in the river? | He would get soggy | It was too hot | He was sleepy
 # The Ugly Duckling
+& t c t t f f f
 🥚 On a farm by a pond, a mother duck sat on her eggs. Crack, crack, crack! Out came the ducklings. But the last egg was the biggest. Crack! Out came a big, gray duckling who did not look like the others.
 😢 "Peep, peep," said the ducklings. "Honk, honk," said the gray one. "You sound funny," they said. "You look funny too. Go away!" The gray duckling felt very sad, and he went away all alone.
 ❄ Winter came. The wind was cold and the pond froze hard. The duckling hid in the tall grass and waited for warm days to come.
@@ -66,6 +73,7 @@
 ? What sound did he make? | honk | peep | moo
 ? How did he feel when they said go away? | sad | hungry | sleepy
 # The Enormous Turnip
+& o t g
 🌱 Grandpa planted a turnip seed. He watered it every day. "Grow, little turnip, grow big and strong," he said. And it grew, and it grew, and it grew, until it was enormous.
 👴 Grandpa took hold of the turnip. He pulled, and he pulled, but it would not come out. So he called Grandma. They pulled, and they pulled, but it would not come out.
 👧 Grandma called the girl. The girl called the dog. The dog called the cat. They all held on. They pulled, and they pulled, and they pulled, but still it would not come out.
@@ -75,6 +83,7 @@
 ? Who came last to help? | the mouse | the dog | Grandma
 ? What did they make? | soup | bread | cake
 # Mia and Her Cane
+& g g g c c c c t t c c m
 👧 Mia was five years old, and Mia was blind. One morning Grandma gave her a long white cane. It was smooth, with a soft handle. "Your cane will tell you what is in front of you," said Grandma. "You have only to listen."
 🏠 Tap, tap, tap. Mia walked down the hall. Tap, tap, bump! "What is that?" asked Grandma. Mia reached out. It was soft and it went meow. "It is Pickles the cat!" laughed Mia.
 🌳 Outside, the cane sounded different. Tap, tap, tap, went the hard sidewalk. Swish, swish, swish, went the grass. Clang, clang, went the gate. "My cane can talk!" said Mia.
@@ -85,6 +94,7 @@
 ? What did the cane find in the hall? | the cat | a chair | a shoe
 ? How did Mia find the bakery? | She smelled the bread | She rode a bus | She flew
 # Good Night, Little Bear
+& c c f f c f f c f f c f f c f f
 🐻 The sun went down. The forest was quiet. But Little Bear was not sleepy. "I can't sleep," he said. "The night is too quiet." "Is it?" said Mama Bear. "Let us listen."
 🦉 They sat very still. Hoo, hoo. "Who is that?" whispered Little Bear. "That is the owl," said Mama, "saying good night to the moon."
 🐸 They listened again. Ribbit, ribbit. "Who is that?" "That is the frog, saying good night to the pond." They listened again. Chirp, chirp. "That is the cricket, saying good night to the grass."

@@ -12,7 +12,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { tell("Could not save. The storage for this app may be full."); } }
 };
 const readerOn = () => !!(native && native.isScreenReaderOn && native.isScreenReaderOn());
-const newUser = () => ({ settings: { speech: null, rate: 1, size: "large", theme: "" }, quizzes: {}, unfinished: {}, books: {} });
+const newUser = () => ({ settings: { voice: "", cast: true, speech: null, rate: 1, size: "large", theme: "" }, quizzes: {}, unfinished: {}, books: {} });
 // users: [{ name, salt, hash }]. Without a password there is no salt or hash.
 let users = store.get("users", []), user = null, me = newUser();
 function loadUser(name) {
@@ -43,12 +43,36 @@ async function hashOf(password, salt) {
 // ---- Speaking -----------------------------------------------------------
 const speechOn = () => me.settings.speech === null ? !readerOn() : me.settings.speech;
 function voice(text) {
-  if (native && native.speak) { native.speak(text, me.settings.rate, true); return; }
+  clearTimeout(storyTimer);
+  if (native && native.speakAs) { native.speakAs(text, me.settings.rate, 1, me.settings.voice, true); return; }
   if (!window.speechSynthesis) return;
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = me.settings.rate; speechSynthesis.speak(u);
+  const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = me.settings.rate;
+  u.voice = speechSynthesis.getVoices().find(v => v.name === me.settings.voice) || null; speechSynthesis.speak(u);
 }
-function hush() { if (native && native.stop) native.stop(); else if (window.speechSynthesis) speechSynthesis.cancel(); }
+// The voices to choose from, as [name, words to show].
+function voiceList() {
+  if (native && native.voices) return JSON.parse(native.voices()).map((v, n) => [v, "Voice " + (n + 1)]);
+  return window.speechSynthesis ? speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)).map(v => [v.name, v.name]) : [];
+}
+// Who speaks in a story: [pitch, speed, a name to look for]. n is the narrator, who has the chosen voice.
+const MAN = /\b(david|mark|george|guy|james|ryan|male)\b/i, WOMAN = /\b(zira|hazel|susan|jenny|aria|linda|female)\b/i;
+const ROLES = { n: [1, 1], c: [1.5, 1.05, WOMAN], t: [1.9, 1.1, WOMAN], w: [.5, .9, MAN], m: [.85, 1, MAN], f: [1.15, 1, WOMAN], g: [.95, .9, WOMAN], o: [.7, .85, MAN] };
+let storyTimer = 0;
+function tellStory(parts) {
+  hush();
+  // Let a screen reader finish first.
+  storyTimer = setTimeout(() => parts.forEach(([who, text], n) => {
+    const [pitch, speed, name] = ROLES[who], rate = me.settings.rate * speed;
+    if (native && native.speakAs) { native.speakAs(text, rate, pitch, me.settings.voice, n === 0); return; }
+    if (!window.speechSynthesis) return;
+    const all = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)), u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US"; u.rate = rate; u.pitch = pitch;
+    u.voice = (name && all.find(v => name.test(v.name))) || all.find(v => v.name === me.settings.voice) || null;
+    speechSynthesis.speak(u);
+  }), readerOn() ? 1200 : 50);
+}
+function hush() { clearTimeout(storyTimer); if (native && native.stop) native.stop(); else if (window.speechSynthesis) speechSynthesis.cancel(); }
 // say: the built-in voice only (a screen reader reads the page by itself).
 function say(text) { if (speechOn()) voice(text); }
 // tell: an important message, also put in the live region for screen readers.
@@ -187,16 +211,17 @@ function book(c, b, back) {
     pic.textContent = ""; pic.append(picture({ p: ["emoji", p] }));
     next.textContent = i + 1 < b.pages.length ? "Next page" : "Start the book again";
     me.books[key] = i; save();
-    tell((before || "") + x);
+    read(before);
   }
+  const read = before => me.settings.cast ? tellStory([...(before ? [["n", before]] : []), ...b.parts[i]]) : tell((before || "") + b.pages[i][1]);
   const move = n => { i = (i + n + b.pages.length) % b.pages.length; show(); };
   const next = button("Next page", () => move(1)); next.classList.add("big");
   // In the app's own voice, even when a screen reader is on.
-  const whole = button(many ? "Read the whole book to me" : "Read it to me", () => { clearTimeout(tellTimer); voice(b.t + ". " + b.pages.map(p => p[1]).join(" ")); });
+  const whole = button(many ? "Read the whole book to me" : "Read it to me", () => { clearTimeout(tellTimer); tellStory([["n", b.t], ...(me.settings.cast ? b.parts.flat() : b.pages.map(p => ["n", p[1]]))]); });
   const kids = [pic, count, text];
   if (many) kids.push(next);
   kids.push(whole, button("Stop reading", hush));
-  if (many) kids.push(button("Go back one page", () => move(-1)), button("Hear this page again", () => tell(b.pages[i][1])));
+  if (many) kids.push(button("Go back one page", () => move(-1)), button("Hear this page again", () => read()));
   const g = b.game && c.games.find(g => g.title === b.game);
   if (g) kids.push(button("Answer questions, and earn stars", () => play(c, g, here)));
   page(b.t, back, kids);
@@ -389,6 +414,9 @@ function settings() {
   page("Settings", home, [
     el("fieldset", {}, el("legend", { textContent: "Sound and speech" }),
       check("speech", "Built-in voice. Turn this off if you use a screen reader.", speechOn())),
+    el("label", {}, "Voice", el("select", { onchange: e => { set("voice", e.target.value); voice("Hello! This is my voice."); } },
+      ...[["", "The device's own voice"], ...voiceList()].map(([v, t]) => el("option", { value: v, textContent: t, selected: v === s.voice })))),
+    el("label", { className: "opt" }, el("input", { type: "checkbox", checked: s.cast, onchange: e => set("cast", e.target.checked) }), "Story characters have different voices"),
     options("Voice speed", "rate", [[0.7, "Slow"], [1, "Normal"], [1.5, "Fast"], [2, "Very fast"]], s.rate, v => { set("rate", v); voice("This is the voice speed."); }),
     options("Text size", "size", [["", "Normal"], ["large", "Large"], ["xlarge", "Extra large"]], s.size, v => set("size", v)),
     options("Colors", "theme", [["", "Standard"], ["dark", "White on black"], ["light", "Black on white"], ["yellow", "Yellow on black"]], s.theme, v => set("theme", v)),

@@ -130,6 +130,40 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
 
     /** Functions the app can call as window.AppNative.*. */
     private class Bridge {
+        /** Speak with a certain pitch and voice. An empty name is the phone's own voice. */
+        @JavascriptInterface
+        public synchronized void speakAs(String text, float rate, float pitch, String name, boolean urgent) {
+            if (!ttsReady) return;
+            android.speech.tts.Voice use = tts.getDefaultVoice();
+            if (name != null && !name.isEmpty()) {
+                for (android.speech.tts.Voice v : english()) if (v.getName().equals(name)) use = v;
+            }
+            if (use != null) tts.setVoice(use);
+            tts.setPitch(Math.max(0.4f, Math.min(2f, pitch)));
+            tts.setSpeechRate(Math.max(0.5f, Math.min(2.5f, rate)));
+            tts.speak(text, urgent ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, "sonakids");
+        }
+
+        /** The names of the English voices that need no internet, as a JSON list. */
+        @JavascriptInterface
+        public String voices() {
+            org.json.JSONArray out = new org.json.JSONArray();
+            if (ttsReady) for (android.speech.tts.Voice v : english()) out.put(v.getName());
+            return out.toString();
+        }
+
+        private java.util.List<android.speech.tts.Voice> english() {
+            java.util.List<android.speech.tts.Voice> out = new java.util.ArrayList<>();
+            java.util.Set<android.speech.tts.Voice> all = tts.getVoices();
+            if (all == null) return out;
+            for (android.speech.tts.Voice v : all) {
+                if (v.getLocale().getLanguage().equals("en") && !v.isNetworkConnectionRequired()
+                        && !v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) out.add(v);
+            }
+            out.sort((a, b) -> a.getName().compareTo(b.getName()));
+            return out;
+        }
+
         /** Speak with the phone's voice. urgent = interrupt what is being said now. */
         @JavascriptInterface
         public void speak(String text, float rate, boolean urgent) {

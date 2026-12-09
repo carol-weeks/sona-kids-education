@@ -566,22 +566,35 @@ def load_rhymes():
         else:
             picture, words = books[-1].pages[0]
             books[-1].pages[0] = (picture, (words + "\n" + line).strip())
+    for book in books:
+        book.parts = [[("n", book.pages[0][1])]]
     return books, endings
 
 
 def load_stories():
-    """Each story: "# title", pages that begin with a picture, and questions
+    """Each story: "# title", "&" and who says each quotation, in order (see
+    ROLES in speech.py), pages that begin with a picture, and questions
     "? question | right | wrong | wrong"."""
     books = []
     for mark, rest, line in lines_of("stories.txt"):
         if mark == "# ":
             books.append(Book(rest))
             books[-1].asks = []
+        elif mark == "& ":
+            books[-1].cast = rest.split()
         elif mark == "? ":
             books[-1].asks.append([p.strip() for p in rest.split("|")])
         else:
             books[-1].pages.append(tuple(line.split(" ", 1)))
     for book in books:
+        cast = iter(book.cast)
+        for _picture, words in book.pages:
+            # Splitting at quotation marks, every second piece is spoken.
+            book.parts.append([
+                (next(cast) if i % 2 else "n", piece.strip())
+                for i, piece in enumerate(words.split('"')) if piece.strip()])
+        if next(cast, None):
+            raise ValueError("too many speakers: " + book.title)
         title = "Questions: " + book.title
         book.game = Game(title, title, "Questions about the story", "quiz",
                          lambda asks=book.asks: [

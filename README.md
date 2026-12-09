@@ -14,7 +14,8 @@ version uses Python and **GTK 3** and is packaged for **NixOS**. Free software u
 * **Days of the Week** and **Months of the Year**, each in its own section.
 * **Sound It Out**: sounding out, rhyming and spelling 48 short words like cat, mat and dog.
 * **Nursery Rhymes**: sixteen rhymes to hear and finish.
-* **Story Time**: ten picture books, read aloud, with questions.
+* **Story Time**: ten picture books, read aloud with a different voice for each kind of character,
+  with questions.
 * **Animals**, **My Body**, **Weather and Seasons**, and **Opposites**.
 
 Every section but Story Time has three little games for **ages 2 to 5**: Press any key, Find it (pick one of two
@@ -33,6 +34,7 @@ strong security, and a forgotten one cannot be recovered.
 ## Accessibility
 
 * Works with the screen readers Linda and Orca, and has its own voice when none is running.
+* A choice of voices in Settings.
 * Everything in a picture is also said in words.
 * Everything works from the keyboard: **Tab** and **Enter**, **Escape** to go back, **1 to 3**
   to choose an answer, and the **right arrow** for the next card. **F1** is help and **F5**

@@ -150,6 +150,7 @@ class BookView(Gtk.Box):
         self.name = "%s: %s" % (section.title, book.title)
         mark = self.ctx.progress.bookmarks.get(self.name, 0)
         # A book that was finished starts from the beginning.
+        self.reading = None  # set while the whole book is being read
         self.index = mark if mark < len(book.pages) - 1 else 0
         many = len(book.pages) > 1
         self.counter = body_label()
@@ -162,7 +163,7 @@ class BookView(Gtk.Box):
             "_Read the whole book to me" if many else "_Read it to me",
             lambda *_: self.read_all())
         stop = make_button("_Stop reading",
-                           lambda *_: self.ctx.speaker.stop())
+                           lambda *_: self.stop())
         self.prev_btn = make_button("Go _back one page",
                                     lambda *_: self.move(-1),
                                     "The left arrow key works too")
@@ -184,12 +185,16 @@ class BookView(Gtk.Box):
     def start_focus(self):
         return self.first
 
+    def stop(self):
+        self.reading = None
+        self.ctx.speaker.stop()
+
     def ask(self):
         self.ctx.speaker.stop()
         self.section.open_game(self.book.game)
         return False
 
-    def show_page(self, before=""):
+    def show_page(self, before="", speak=True):
         picture, words = self.book.pages[self.index]
         total = len(self.book.pages)
         self.counter.set_text("Page %d of %d" % (self.index + 1, total))
@@ -200,18 +205,51 @@ class BookView(Gtk.Box):
                                 else "Start the book _again")
         self.next_btn.set_use_underline(True)
         self.ctx.progress.keep_bookmark(self.name, self.index)
-        self.ctx.tell(before + words)
+        if speak:
+            self.read_page(before)
+
+    def read_page(self, before=""):
+        if self.use_voices():
+            pieces = list(self.book.parts[self.index])
+            if before:
+                pieces.insert(0, ("n", before))
+            # Let a screen reader finish naming the button first.
+            self.ctx.speaker.tell_story(
+                pieces, delay=0 if self.ctx.speaker.enabled else 1.2)
+        else:
+            self.ctx.tell(before + self.book.pages[self.index][1])
+
+    def use_voices(self):
+        return (self.ctx.speaker.available
+                and self.ctx.settings.get("story_voices"))
 
     def move(self, step):
+        self.reading = None
         self.index = (self.index + step) % len(self.book.pages)
         self.show_page()
 
     def hear(self):
-        self.ctx.tell(self.book.pages[self.index][1])
+        self.read_page()
 
     def read_all(self):
         """In the app's own voice, even when a screen reader is running."""
-        self.ctx.speaker.say(self.book.words(), force=True)
+        if not self.use_voices():
+            self.ctx.speaker.say(self.book.words(), force=True)
+            return
+        pieces, pages = [("n", self.book.title)], [0]
+        for number, parts in enumerate(self.book.parts):
+            pieces += parts
+            pages += [number] * len(parts)
+        # The pages turn by themselves, for those who are looking.
+        self.reading = reading = object()
+        self.ctx.speaker.tell_story(
+            pieces, lambda n: GLib.idle_add(self.turn, pages[n], reading))
+
+    def turn(self, page, reading):
+        if reading is self.reading and self.get_mapped():
+            self.index = page
+            self.show_page(speak=False)
+        return False
 
     def on_key(self, _w, event):
         if event.keyval in (Gdk.KEY_Right, Gdk.KEY_Left) and \

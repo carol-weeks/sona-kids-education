@@ -49,7 +49,7 @@ data = {"version": __version__, "sounds": SOUNDS,
             "cards": [{"t": k.title, "x": k.text, "p": k.picture}
                       for k in c.cards],
             "games": [game(g) for g in c.games],
-            "books": [{"t": b.title, "pages": b.pages,
+            "books": [{"t": b.title, "pages": b.pages, "parts": b.parts,
                        "game": b.game.title if b.game else None}
                       for b in c.books]} for c in CATEGORIES]}
 with open(os.path.join(ROOT, "mobile", "www", "content.js"), "w",

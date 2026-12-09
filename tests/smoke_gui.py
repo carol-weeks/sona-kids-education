@@ -218,6 +218,12 @@ def run(application):
             win.open_section(page)
             pump()
             unlabelled(win)
+    for c in CATEGORIES:
+        for b in c.books:
+            assert len(b.parts) == len(b.pages)
+            for parts, (_p, words) in zip(b.parts, b.pages):
+                assert " ".join(w for _r, w in parts).split() == \
+                    words.replace('"', " ").split(), words
     if len(sys.argv) > 1:
         shapes = win.sections["shapes"]
         for name, fn in (

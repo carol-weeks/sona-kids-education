@@ -160,6 +160,7 @@ class Window(Gtk.ApplicationWindow):
     def _apply_speaker_settings(self):
         self.speaker.enabled = self.settings.get("speech")
         self.speaker.rate = self.settings.get("rate")
+        self.speaker.set_voice(self.settings.get("voice"))
 
     # -- accounts -------------------------------------------------------------
     def user_label(self):
@@ -195,6 +196,7 @@ class Window(Gtk.ApplicationWindow):
     def flush(self):
         """Write settings and progress to disk. Called after every change
         and again whenever the learner exits or signs out."""
+        self.speaker.finish()
         self.settings.save()
         self.progress.save()
 

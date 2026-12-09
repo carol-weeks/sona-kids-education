@@ -16,6 +16,7 @@ from gi.repository import Gtk  # noqa: E402
 from ..common import (THEMES, PageSection, body_label, button_row, make_button,
                       set_a11y, set_group)
 from ..content import CATEGORIES
+from ..speech import list_voices
 from ..play import star_words, stars
 
 TEXT_SIZES = [("_Normal text", 16), ("_Large text", 22),
@@ -76,6 +77,31 @@ class SettingsSection(PageSection):
             "Turn this off if you use a screen reader such as Linda or Orca, which "
             "already reads the screen. Read aloud buttons always work."),
             False, False, 0)
+
+        voice_label = Gtk.Label.new_with_mnemonic("_Voice:")
+        voice_label.set_xalign(0)
+        combo = Gtk.ComboBoxText()
+        combo.append("", "The computer's own voice")
+        voices = list_voices() if ctx.speaker.available else []
+        for key, words in voices:
+            combo.append(key, words)
+        combo.set_active_id(settings.get("voice"))
+        if combo.get_active() < 0:  # no longer installed
+            combo.set_active(0)
+        voice_label.set_mnemonic_widget(combo)
+        set_a11y(combo, "Voice", "The voice that reads stories. "
+                 "Your screen reader keeps its own voice.")
+        combo.connect("changed", self.on_voice)
+        inner.pack_start(voice_label, False, False, 0)
+        inner.pack_start(combo, False, False, 0)
+
+        cast = Gtk.CheckButton.new_with_mnemonic(
+            "Story _characters have different voices")
+        cast.set_active(settings.get("story_voices"))
+        set_a11y(cast, "Story characters have different voices",
+                 "Turn this off to have your screen reader read each page")
+        cast.connect("toggled", self.on_cast)
+        inner.pack_start(cast, False, False, 0)
 
         scale_label = Gtk.Label.new_with_mnemonic("Voice spee_d:")
         scale_label.set_xalign(0)
@@ -180,6 +206,17 @@ class SettingsSection(PageSection):
         if on:
             self.ctx.say("Spoken feedback is on.")
 
+    def on_voice(self, combo):
+        voice = combo.get_active_id()
+        self.ctx.settings.set("voice", voice)
+        self.ctx.speaker.set_voice(voice)
+        self.ctx.speaker.say("Hello! This is my voice.", force=True)
+
+    def on_cast(self, button):
+        on = button.get_active()
+        self.ctx.settings.set("story_voices", on)
+        self.ctx.say("Story voices are %s." % ("on" if on else "off"))
+
     def on_rate(self, scale):
         rate = int(scale.get_value())
         self.ctx.settings.set("rate", rate)
@@ -212,6 +249,7 @@ class SettingsSection(PageSection):
         self.ctx.settings.reset()
         self.ctx.speaker.enabled = self.ctx.settings.get("speech")
         self.ctx.speaker.rate = self.ctx.settings.get("rate")
+        self.ctx.speaker.set_voice(self.ctx.settings.get("voice"))
         self.ctx.apply_style()
         self.build()
         self.first_focus.grab_focus()
