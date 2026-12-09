@@ -795,7 +795,8 @@ CATEGORIES = [
         Game("Opposite words", "Opposite _words", "What is the opposite?",
              "quiz", opposite_quiz)]),
     section("rhymes", "Nursery Rhymes", "Nurser_y Rhymes",
-            "Hear and say rhymes like Twinkle, Twinkle, Little Star",
+            "Mother Goose and other rhymes, like Twinkle, Twinkle, Little "
+            "Star",
             "Hear the rhymes one by one",
             [Card(b.title, b.pages[0][1], ("emoji", b.pages[0][0]), b.title)
              for b in RHYMES],

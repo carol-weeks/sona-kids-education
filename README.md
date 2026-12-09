@@ -13,8 +13,8 @@ version uses Python and **GTK 3** and is packaged for **NixOS**. Free software u
 * **Colors**: eleven colors and what they are like, and mixing colors.
 * **Days of the Week** and **Months of the Year**, each in its own section.
 * **Sound It Out**: sounding out, rhyming and spelling 48 short words like cat, mat and dog.
-* **Nursery Rhymes**: sixteen rhymes to hear and finish.
-* **Story Time**: ten picture books and sixteen nursery rhymes, read by one of four A.I. voices, by
+* **Nursery Rhymes**: forty Mother Goose and other rhymes to hear and finish.
+* **Story Time**: ten picture books and forty nursery rhymes, read by one of four A.I. voices, by
   the voices on your device, or by your screen reader. Characters in the books have their own voices.
 * **Animals**, **My Body**, **Weather and Seasons**, and **Opposites**.
 
