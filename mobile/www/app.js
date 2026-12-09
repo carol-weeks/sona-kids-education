@@ -286,7 +286,8 @@ function play(c, g, back) {
     const next = button(i + 1 < rounds.length ? "Next" : "See my stars", () => { i++; i < rounds.length ? show() : finish(); });
     next.hidden = true;
     // A wrong answer is never the end: try again.
-    const wrong = t => { first = false; tell(t); };
+    // Shown as well as spoken, so that children who cannot hear it still see it.
+    const wrong = t => { first = false; result.textContent = t; result.hidden = false; tell(t); };
     function correct(t) {
       right = true; if (first) score++;
       if (i + 1 < rounds.length) { me.unfinished[name] = { index: i + 1, score, rounds }; save(); } else record(name, score, rounds.length);  // saved now, so nothing is lost
@@ -316,7 +317,10 @@ function play(c, g, back) {
     } else if (g.kind === "count") {
       let n = 0;
       const ask = "Count to " + item + ". Press Count " + item + (item === 1 ? " time" : " times") + ", then press I am done.";
-      const shown = para("You counted: 0"), set = x => { n = x; shown.textContent = "You counted: " + n + " " + "● ".repeat(n); };
+      // The dots are for the eyes; a screen reader hears only the number.
+      const num = el("span"), dots = el("span", { className: "dots", "aria-hidden": "true" }), shown = el("p", {}, "You counted: ", num, " ", dots);
+      const set = x => { n = x; num.textContent = String(n); dots.textContent = "● ".repeat(n); };
+      set(0);
       const b = button("Count", () => { if (!right) { set(n + 1); tell(String(n)); } }); b.classList.add("big");
       put(ask, [shown, b, button("I am done", () => {
         if (right) return;

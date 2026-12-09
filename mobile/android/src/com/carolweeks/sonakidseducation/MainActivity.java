@@ -43,6 +43,8 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setMediaPlaybackRequiresUserGesture(false);
+        // Follow the text size chosen in the phone's own settings.
+        s.setTextZoom(Math.round(getResources().getConfiguration().fontScale * 100));
         web.setWebViewClient(new AssetClient());
         web.setWebChromeClient(new android.webkit.WebChromeClient());
         web.addJavascriptInterface(new Bridge(), "AppNative");

@@ -42,6 +42,10 @@ app.whenReady().then(async () => {
         } else if (g.kind === "keys") { ok(document.activeElement === box(0), "key focus"); type(right ? h.match(/(\\w+)\\.$/)[1].toLowerCase() : "?"); }
         else if (g.kind === "spell") { ok(document.activeElement === box(0), "spell focus"); for (const x of right ? h.slice(6, -1) : "?") type(x); }
         else { const n = +h.match(/\\d+/)[0] + (right ? 0 : 1); ok(document.activeElement === find("Count"), "count focus"); for (let k = 0; k < n; k++) go("Count"); go("I am done"); }
+        if (g.kind === "count") ok(document.querySelector("#main .dots[aria-hidden=true]"), "dots hidden");
+        // A wrong answer is shown on screen too, not only spoken.
+        if (!right) ok([...document.querySelectorAll("#main p")].some(p => !p.hidden && /^(Not |That was |You counted to )/.test(p.textContent)), "wrong shown " + h);
+        ok(getComputedStyle($("status")).position === "sticky", "status stays in view");
         const nx = find("Next") || find("See my stars"); ok(!!nx === right, "right " + h + g.kind); if (right) ok(document.activeElement === nx, "focus next");
       };
       const seen2 = () => { if (["BUTTON"].includes(document.activeElement.tagName)) { pages++; looks(); ok(document.documentElement.scrollWidth <= innerWidth + 1, "wide " + document.title); } else seen(); };
