@@ -1,7 +1,7 @@
 # Sona Kids Education
 
-Learning and games for **blind and sighted children**. Built with Python and **GTK 3**,
-packaged for **NixOS**. Free software under the **GNU GPL v3 or later**.
+Learning and games for **blind and sighted children**, on Linux, Android and Windows. The Linux
+version uses Python and **GTK 3** and is packaged for **NixOS**. Free software under the **GNU GPL v3 or later**.
 
 ## What children learn
 
@@ -24,7 +24,7 @@ never the end: children just try again.
 ## Sign in and keep your stars
 
 Pick a profile, create one (the password is optional), or continue as a guest. Stars, settings,
-and the place in each game are saved after every answer. Everything stays on your own computer.
+and the place in each game are saved after every answer. Everything stays on your own device.
 Passwords are stored only as salted hashes. They are a simple lock for shared computers, not
 strong security, and a forgotten one cannot be recovered.
 
@@ -42,6 +42,22 @@ strong security, and a forgotten one cannot be recovered.
 ```bash
 nix-build && ./result/bin/sona-kids-education    # or, with flakes: nix run .
 bash scripts/install.sh                          # install into your user profile
+```
+
+## Download for Android and Windows
+
+Get these from the Releases page on GitHub:
+
+* **Android 8 or newer**: `SonaKidsEducation.apk`, made for TalkBack. It needs no internet and asks for no permissions.
+* **Windows 10 and 11**: `SonaKidsEducation-Setup.exe`, made for NVDA, JAWS and Narrator. It is
+  not signed, so Windows may warn you: choose More info, then Run anyway.
+  `SonaKidsEducation-Windows.zip` needs no installing: unpack it and start `SonaKidsEducation.exe`.
+
+To build them:
+
+```bash
+cd mobile/android && nix-shell sdk.nix --run ./build.sh
+nix-shell -p curl unzip zip nsis librsvg imagemagick python3 --run windows/build.sh
 ```
 
 ## License
