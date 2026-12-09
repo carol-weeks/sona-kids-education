@@ -51,7 +51,7 @@ data = {"version": __version__, "sounds": SOUNDS,
             "cards": [{"t": k.title, "x": k.text, "p": k.picture}
                       for k in c.cards],
             "games": [game(g) for g in c.games],
-            "books": [{"t": b.title, "pages": b.pages, "parts": b.parts, "rhyme": b.rhyme,
+            "books": [{"t": b.title, "pages": b.pages, "parts": b.parts, "kind": b.kind,
                        "files": ["%s-%d.ogg" % (slug(b.title), n + 1)
                                  for n in range(len(b.pages))],
                        "game": b.game.title if b.game else None}

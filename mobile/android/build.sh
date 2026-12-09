@@ -7,8 +7,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 BT=$ANDROID_HOME/build-tools/35.0.0
 JAR=$ANDROID_HOME/platforms/android-35/android.jar
-VERSION_CODE=${VERSION_CODE:-5}
-VERSION_NAME=${VERSION_NAME:-1.6.0}
+VERSION_CODE=${VERSION_CODE:-6}
+VERSION_NAME=${VERSION_NAME:-1.7.0}
 python3 ../../tools/export_content.py
 rm -rf build && mkdir -p build/gen build/classes build/dex build/assets
 cp -rL ../www build/assets/www  # with the recorded stories

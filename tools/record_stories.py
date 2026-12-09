@@ -81,6 +81,7 @@ def pieces(book, page, narrator):
         # Each line of a rhyme is one breath.
         for line in words.split("\n"):
             if re.search(r"\w", line):
+                line = line.replace("ussycat", "ussy cat")  # or it is misread
                 yield (NARRATORS[narrator] if who == "n" else ROLES[who]), line
 
 

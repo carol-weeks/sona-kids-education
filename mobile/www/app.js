@@ -423,7 +423,7 @@ function category(c) {
     ...(!c.cards.length ? [button("Who reads to me", () => chooseReader(here), READERS.find(x => x[0] === me.settings.reader)[1])] : []),
     ...(c.cards.length ? [button("Learn: " + c.learn, () => cards(c, here))] : []),
     ...c.games.filter(g => !g.book).map(g => button((g.little ? "Ages 2 to 5: " : "Game: ") + g.title, () => play(c, g, here), g.tip + status(g))),
-    ...c.books.map(b => button((b.rhyme && !c.cards.length ? "Nursery rhyme: " : "") + b.t, () => book(c, b, here), bookStatus(b)))
+    ...c.books.map(b => button((b.kind && !c.cards.length ? b.kind + ": " : "") + b.t, () => book(c, b, here), bookStatus(b)))
   ], "Choose a game.");
 }
 

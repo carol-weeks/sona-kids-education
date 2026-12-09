@@ -559,7 +559,7 @@ def load_rhymes():
     for mark, rest, line in lines_of("rhymes.txt"):
         parts = [p.strip() for p in rest.split("|")]
         if mark == "# ":
-            books.append(Book(parts[0], rhyme=True))
+            books.append(Book(parts[0], "Nursery rhyme"))
             books[-1].pages.append((parts[1], ""))
         elif mark == "? ":
             endings.append((parts[0], parts[1], books[-1].title))
@@ -571,14 +571,14 @@ def load_rhymes():
     return books, endings
 
 
-def load_stories():
+def load_stories(name, kind=""):
     """Each story: "# title", "&" and who says each quotation, in order (see
     ROLES in speech.py), pages that begin with a picture, and questions
     "? question | right | wrong | wrong"."""
     books = []
-    for mark, rest, line in lines_of("stories.txt"):
+    for mark, rest, line in lines_of(name):
         if mark == "# ":
-            books.append(Book(rest))
+            books.append(Book(rest, kind))
             books[-1].asks = []
         elif mark == "& ":
             books[-1].cast = rest.split()
@@ -604,7 +604,8 @@ def load_stories():
 
 
 RHYMES, ENDINGS = load_rhymes()
-STORIES = load_stories()
+STORIES = (load_stories("stories.txt")
+           + load_stories("fairytales.txt", "Fairy tale"))
 
 
 def rhyme_endings(choices=3, rounds=ROUNDS):
@@ -806,7 +807,7 @@ CATEGORIES = [
              "What word comes last?", "quiz", rhyme_endings)],
             books=RHYMES),
     Category("stories", "Story Time", "Story T_ime",
-             "Choose a story book or a nursery rhyme, and it will be read "
-             "to you", "", [],
+             "Choose a story book, a fairy tale or a nursery rhyme, and it "
+             "will be read to you", "", [],
              [b.game for b in STORIES], STORIES + RHYMES),
 ]

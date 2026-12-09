@@ -82,8 +82,8 @@ class CategorySection(Section):
 
     def book_label(self, book):
         words = [book.title]
-        if book.rhyme and not self.category.cards:
-            words = ["Nursery rhyme: " + book.title]
+        if book.kind and not self.category.cards:
+            words = ["%s: %s" % (book.kind, book.title)]
         page = self.ctx.progress.bookmarks.get(
             "%s: %s" % (self.title, book.title), 0)
         if page and page < len(book.pages) - 1:
