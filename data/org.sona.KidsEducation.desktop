@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Sona Kids Education
+GenericName=Learning Apps
+Comment=Letters, numbers, shapes and more, for blind and sighted children
+Exec=sona-kids-education
+Icon=org.sona.KidsEducation
+Terminal=false
+Categories=Education;
+Keywords=kids;children;letters;numbers;shapes;colors;braille;accessible;blind;
+StartupNotify=true
