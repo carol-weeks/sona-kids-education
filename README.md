@@ -11,7 +11,12 @@ packaged for **NixOS**. Free software under the **GNU GPL v3 or later**.
 * **Shapes**: twelve shapes with big pictures and things to feel at home, riddles, and shapes
   around us.
 * **Colors**: eleven colors and what they are like, and mixing colors.
-* **Days and Months**: the days of the week and the months of the year.
+* **Days of the Week** and **Months of the Year**, each in its own section.
+* **Sound It Out**: sounding out, rhyming and spelling 48 short words like cat, mat and dog.
+* **Animals**, **My Body**, **Weather and Seasons**, and **Opposites**.
+
+Every section has three little games for **ages 2 to 5**: Press any key, Find it (pick one of two
+pictures), and an easy question game with two answers.
 
 Each part has cards to learn from and games that earn one to three stars. A wrong answer is
 never the end: children just try again.

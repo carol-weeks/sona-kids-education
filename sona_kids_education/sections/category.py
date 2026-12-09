@@ -30,7 +30,8 @@ class CategorySection(Section):
         items = [("L_earn: " + self.category.learn, self.open_cards,
                   "%d things to learn" % len(self.category.cards))]
         for n, game in enumerate(self.category.games, 1):
-            items.append(("%s, %s" % (game.label, self.status(game)),
+            label = ("Ages 2 to 5: " if game.little else "") + game.label
+            items.append(("%s, %s" % (label, self.status(game)),
                           lambda g=game, n=n: self.open_game(g, n), game.tip))
         self.set_menu(self.intro, items)
         # Come back to the button used last.

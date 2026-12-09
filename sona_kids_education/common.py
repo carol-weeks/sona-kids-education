@@ -130,6 +130,14 @@ class Progress:
         self.unfinished = data.get("unfinished", {})
         self.bookmarks = data.get("bookmarks", {})  # learning cards
 
+        # Version 1.0 had one section for both days and months.
+        for saved in (self.quizzes, self.unfinished):
+            for old, new in (("Days of the week", "Days of the Week"),
+                             ("Months of the year", "Months of the Year")):
+                value = saved.pop("Days and Months: " + old, None)
+                if value is not None:
+                    saved.setdefault("%s: %s" % (new, old), value)
+
     def is_empty(self):
         return not (self.quizzes or self.unfinished)
 

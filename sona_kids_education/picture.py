@@ -7,7 +7,8 @@ import math
 import gi
 
 gi.require_version("Gtk", "3.0")
-from gi.repository import Atk, Gdk, Gtk  # noqa: E402
+gi.require_version("PangoCairo", "1.0")
+from gi.repository import Atk, Gdk, Gtk, Pango, PangoCairo  # noqa: E402
 
 from .content import LETTERS  # noqa: E402
 
@@ -16,10 +17,10 @@ SIDES = {"triangle": 3, "pentagon": 5, "hexagon": 6, "octagon": 8}
 
 
 class Picture(Gtk.DrawingArea):
-    def __init__(self):
+    def __init__(self, width=260, height=240):
         super().__init__()
         self.card = None
-        self.set_size_request(260, 240)
+        self.set_size_request(width, height)
         self.get_accessible().set_role(Atk.Role.IMAGE)
         self.connect("draw", self.on_draw)
 
@@ -74,8 +75,25 @@ class Picture(Gtk.DrawingArea):
         cr.set_line_width(4)
         cr.stroke()
 
+    def draw_emoji(self, cr, r, text, x=0):
+        layout = PangoCairo.create_layout(cr)
+        font = Pango.FontDescription("Noto Color Emoji, sans-serif")
+        font.set_absolute_size(r * 1.3 * Pango.SCALE)
+        layout.set_font_description(font)
+        # The last character asks for the picture in color.
+        layout.set_text(text + "\ufe0f", -1)
+        w, h = layout.get_pixel_size()
+        cr.move_to(x - w / 2, -h / 2)
+        PangoCairo.show_layout(cr, layout)
+
+    def draw_word(self, cr, r, value):
+        word, picture = value
+        if picture:
+            self.draw_emoji(cr, r * 0.8, picture, r * 1.0)
+        self.words(cr, word, r * 0.8, -r * 0.75 if picture else 0)
+
     def draw_text(self, cr, r, text):
-        self.words(cr, text, r * 0.5)
+        self.words(cr, text, r * (0.5 if len(text) < 7 else 0.36))
 
     def draw_shape(self, cr, r, name):
         cr.new_path()

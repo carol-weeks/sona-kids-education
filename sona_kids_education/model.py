@@ -14,20 +14,23 @@ class Question:
 class Card:
     """Something to learn: a name, words to hear, and a picture."""
 
-    def __init__(self, title, text, picture):
+    def __init__(self, title, text, picture, find=None):
         self.title = title
+        self.find = find or "the " + title.lower()  # "Find the circle."
         self.text = text
         self.picture = picture  # (kind, value), drawn by picture.py
 
 
 class Game:
-    """kind is "quiz" (questions), "keys" (find the key) or "count"."""
+    """kind is the name of a game in play.GAMES. Little games are for ages
+    two to five."""
 
-    def __init__(self, title, label, tip, kind, make):
+    def __init__(self, title, label, tip, kind, make, little=False):
         self.title = title
         self.label = label
         self.tip = tip
         self.kind = kind
+        self.little = little
         self.make = make  # returns a fresh list of things to ask
 
 

@@ -12,6 +12,7 @@ from gi.repository import Gdk, GLib, Gtk
 
 from .common import (alert_label, body_label, button_row, heading,
                      make_button, set_a11y, set_group)
+from .content import SOUNDS, sounds, spelled
 from .model import Question
 from .picture import Picture
 
@@ -29,13 +30,14 @@ def star_words(n):
 class CardsView(Gtk.Box):
     """Press Next, or the right arrow, to meet each card."""
 
-    def __init__(self, section):
+    def __init__(self, section, start=None):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         self.section = section
         self.ctx = section.ctx
         self.cards = section.category.cards
-        mark = self.ctx.progress.bookmarks.get(section.title, 0)
-        self.index = min(mark, len(self.cards) - 1)
+        if start is None:
+            start = self.ctx.progress.bookmarks.get(section.title, 0)
+        self.index = min(start, len(self.cards) - 1)
         self.counter = body_label()
         self.title_label = heading("")
         self.text = body_label(focusable=True)
@@ -52,12 +54,18 @@ class CardsView(Gtk.Box):
                   row):
             self.pack_start(w, w is self.picture, True, 0)
         self.connect("key-press-event", self.on_key)
-        self.show_card()
+        self.show_card(self.intro())
+
+    def intro(self):
+        return ""
+
+    def mark(self):
+        self.ctx.progress.keep_bookmark(self.section.title, self.index)
 
     def start_focus(self):
         return self.next_btn
 
-    def show_card(self):
+    def show_card(self, before=""):
         card = self.cards[self.index]
         self.counter.set_text("%d of %d" % (self.index + 1, len(self.cards)))
         self.title_label.set_markup("<b><big><big>%s</big></big></b>"
@@ -66,8 +74,8 @@ class CardsView(Gtk.Box):
         self.text.set_text(card.text)
         set_a11y(self.text, "%s. %s" % (card.title, card.text))
         self.picture.show_card(card)
-        self.ctx.progress.keep_bookmark(self.section.title, self.index)
-        self.ctx.tell(self.words())
+        self.mark()
+        self.ctx.tell(before + self.words())
 
     def words(self):
         card = self.cards[self.index]
@@ -86,6 +94,49 @@ class CardsView(Gtk.Box):
             self.move(1 if event.keyval == Gdk.KEY_Right else -1)
             return True
         return False
+
+
+class AnyKeyView(CardsView):
+    """For the littlest children: any key at all does something nice."""
+
+    def __init__(self, section, _game=None):
+        self.order = []
+        super().__init__(section, start=0)
+        self.next_btn.set_label("_Press me")
+        self.next_btn.set_use_underline(True)
+
+    def intro(self):
+        return "Press any key! "
+
+    def mark(self):
+        pass  # playing does not move the learning bookmark
+
+    def move(self, step):
+        if step > 0:  # a fresh surprise, with no repeats until all are heard
+            if not self.order:
+                self.order = [i for i in range(len(self.cards))
+                              if i != self.index]
+                random.shuffle(self.order)
+            self.index = self.order.pop()
+        else:
+            self.index = (self.index - 1) % len(self.cards)
+        self.show_card()
+
+    def on_key(self, w, event):
+        if event.state & (Gdk.ModifierType.CONTROL_MASK |
+                          Gdk.ModifierType.MOD1_MASK):
+            return False
+        char = chr(Gdk.keyval_to_unicode(event.keyval) or 0)
+        if not char.isprintable() or char == " ":  # Space presses the button
+            return super().on_key(w, event)
+        for i, card in enumerate(self.cards):
+            # In Letters, B tells about B. In Numbers, 3 tells about 3.
+            if str(card.picture[1]) == char.upper():
+                self.index = i
+                self.show_card()
+                return True
+        self.move(1)
+        return True
 
 
 class GameView(Gtk.Box):
@@ -250,13 +301,20 @@ class QuizGame(GameView):
         self.buttons = []
         set_group(self.body, "Answers")
         for i, choice in enumerate(self.item.choices):
-            text = "%d. %s" % (i + 1, choice)
-            b = make_button(text, lambda _b, i=i: self.choose(i))
-            b.set_size_request(-1, 56)
+            b = self.choice_button(i, choice)
+            b.connect("clicked", lambda _b, i=i: self.choose(i))
+            # So that children who cannot read yet hear each choice.
+            b.connect("focus-in-event", lambda _b, _e, c=choice:
+                      self.ctx.say(c) if not self.right else None)
             b.show_all()
             self.body.pack_start(b, False, False, 0)
             self.buttons.append(b)
         return self.item.text
+
+    def choice_button(self, i, choice):
+        b = make_button("%d. %s" % (i + 1, choice))
+        b.set_size_request(-1, 56)
+        return b
 
     def extra_words(self):
         return " " + " ".join("%d: %s." % (i + 1, c)
@@ -283,6 +341,24 @@ class QuizGame(GameView):
                 self.choose(i)
                 return True
         return False
+
+
+class FindGame(QuizGame):
+    """Pick one of two pictures. Each is named for those who listen."""
+
+    def choice_button(self, i, choice):
+        card = next(c for c in self.section.category.cards
+                    if c.title == choice)
+        picture = Picture(200, 130)
+        picture.show_card(card)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        box.pack_start(picture, True, True, 0)
+        box.pack_start(Gtk.Label(label="%d. %s" % (i + 1, choice)),
+                       False, False, 0)
+        b = Gtk.Button()
+        b.add(box)
+        set_a11y(b, "%d. %s" % (i + 1, choice))
+        return b
 
 
 class KeyGame(GameView):
@@ -332,6 +408,68 @@ class KeyGame(GameView):
             self.correct("You found %s." % key)
         else:
             self.wrong("That was %s. Find %s." % (key, self.item))
+        return False
+
+
+class SpellGame(KeyGame):
+    """Type a word, one letter at a time."""
+
+    def build(self):
+        self.place = 0
+        self.so_far = body_label(focusable=True)
+        self.so_far.show()
+        self.body.pack_start(self.so_far, False, False, 0)
+        super().build()
+        for text, fn in (("_Sound it out", self.sound),
+                         ("Give me a h_int", self.hint)):
+            b = make_button(text, lambda _b, fn=fn: fn())
+            b.show_all()
+            self.body.pack_start(b, False, False, 0)
+
+    def ask(self):
+        self.entry.set_text("")
+        self.set_place(0)
+        return "Spell %s." % self.item
+
+    def hear(self):  # without starting the word over
+        self.back_to_typing("Spell %s. Letter %d." % (
+            self.item, self.place + 1))
+
+    def set_place(self, n):
+        self.place = n
+        done = self.item[:n].upper()
+        self.so_far.set_text("  ".join(
+            list(done) + ["_"] * (len(self.item) - n)))
+        set_a11y(self.so_far, "So far: %s" % (", ".join(done) or "nothing"))
+
+    def back_to_typing(self, text):
+        if not self.right:
+            self.entry.grab_focus()
+            self.ctx.tell(text)
+
+    def sound(self):
+        self.back_to_typing("%s. %s." % (sounds(self.item), self.item))
+
+    def hint(self):
+        self.first_try = False
+        self.back_to_typing("The next letter is %s."
+                            % self.item[self.place].upper())
+
+    def check(self, key):
+        self.entry.set_text("")
+        if self.right:
+            return False
+        want = self.item[self.place].upper()
+        if key != want:
+            self.wrong("That was %s. Try again. Listen: %s." % (
+                key, SOUNDS[want.lower()]))
+            return False
+        self.set_place(self.place + 1)
+        if self.place == len(self.item):
+            self.correct("%s spells %s." % (spelled(self.item), self.item))
+        else:
+            self.message.set_text("")
+            self.ctx.tell("%s. Good! What is next?" % key)
         return False
 
 
@@ -388,4 +526,5 @@ class CountGame(GameView):
             told, self.item))
 
 
-GAMES = {"quiz": QuizGame, "keys": KeyGame, "count": CountGame}
+GAMES = {"quiz": QuizGame, "keys": KeyGame, "count": CountGame,
+         "find": FindGame, "spell": SpellGame, "any": AnyKeyView}

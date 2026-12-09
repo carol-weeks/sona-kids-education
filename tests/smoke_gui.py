@@ -49,22 +49,28 @@ def unlabelled(win):
 def answer(view, right=True):
     pump()
     kind = view.game.kind
-    if kind == "quiz":
+    if kind in ("quiz", "find"):
         assert view.question.is_focus()
-        assert len(view.buttons) == 3 and all(
+        assert len(view.buttons) == len(view.item.choices) and all(
             b.get_mapped() for b in view.buttons)
         a = view.item.answer
-        view.buttons[a if right else (a + 1) % 3].clicked()
+        view.buttons[a if right else (a + 1) % len(view.buttons)].clicked()
     elif kind == "keys":
         assert view.entry.is_focus() and view.entry.get_mapped()
         view.entry.set_text(view.item.lower() if right else "?")
+    elif kind == "spell":
+        assert view.entry.is_focus()
+        for x in view.item if right else "?":
+            view.entry.set_text(x)
+            pump()
+            assert view.entry.get_text() == ""
     else:
         assert view.count_btn.is_focus()
         for _ in range(view.item if right else view.item + 1):
             view.count_btn.clicked()
         view.done_btn.clicked()
     pump()
-    assert view.right == right
+    assert view.right == right, view.item
     if right:
         assert view.next_btn.is_focus()
 
@@ -81,9 +87,9 @@ def play(view):
 def check_questions():
     for c in CATEGORIES:
         for g in c.games:
-            for _ in range(300 if g.kind == "quiz" else 0):
+            for _ in range(300 if g.kind in ("quiz", "find") else 0):
                 for q in g.make():
-                    assert len(set(q.choices)) == 3, q.text
+                    assert len(set(q.choices)) == (2 if g.little else 3), q.text
                     assert "None" not in q.text
 
 
@@ -105,13 +111,14 @@ def run(application):
     win.tell = lambda t: (heard.append(t), tell(t))
 
     # Leave in the middle of each kind of game, and come back.
-    for key, n in (("letters", 0), ("letters", 1), ("numbers", 0)):
+    for key, n in (("letters", 3), ("letters", 4), ("numbers", 3),
+                   ("words", 3), ("shapes", 1)):
         section = win.sections[key]
         game = section.category.games[n]
         win.open_section(key)
         section.open_game(game, n + 1)
         answer(section._activity, right=False)
-        answer(section._activity) if game.kind != "quiz" else \
+        answer(section._activity) if game.kind not in ("quiz", "find") else \
             section._activity.choose(section._activity.item.answer)
         section._activity.on_next()
         section.back()
@@ -141,6 +148,24 @@ def run(application):
         section.back()
         for n, game in enumerate(c.games, 1):
             section.menu_box.get_children()[1 + n].clicked()
+            if game.kind == "any":
+                view = section._activity
+                pump(0.1)
+                unlabelled(win)
+                assert view.next_btn.is_focus()
+                assert heard[-1].startswith("Press any key!")
+                told = set()
+                for _ in c.cards[1:]:
+                    view.next_btn.clicked()
+                    told.add(heard[-1])
+                assert len(told) == len(c.cards) - 1
+                if c.key == "letters":
+                    e = Gdk.Event.new(Gdk.EventType.KEY_PRESS)
+                    e.key.keyval = Gdk.KEY_m
+                    assert view.on_key(view, e.key)
+                    assert "letter M" in heard[-1]
+                section.back()
+                continue
             play(section._activity)
             unlabelled(win)
             count += 1
@@ -175,7 +200,13 @@ def run(application):
                     win.progress.keep_bookmark("Shapes", 11),
                     win.open_section("shapes"), shapes.open_cards())),
                 ("heart", lambda: shapes._activity.move(7)),
-                ("game", lambda: shapes.open_game(shapes.category.games[0]))):
+                ("game", lambda: shapes.open_game(shapes.category.games[1])),
+                ("animal", lambda: (win.open_section("animals"),
+                                    win.sections["animals"].open_cards())),
+                ("word", lambda: (win.open_section("words"),
+                                  win.sections["words"].open_cards())),
+                ("spell", lambda: win.sections["words"].open_game(
+                    win.sections["words"].category.games[3]))):
             fn()
             pump(1)
             w = win.get_window()
