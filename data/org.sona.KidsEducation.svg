@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Sona Kids Education</title>
+  <rect width="128" height="128" rx="24" fill="#1b4f9c"/>
+  <circle cx="38" cy="42" r="22" fill="#ffd400"/>
+  <rect x="70" y="22" width="40" height="40" fill="#ff8a65"/>
+  <path d="M38 72 L62 112 L14 112 Z" fill="#7bd88f"/>
+  <text x="90" y="112" font-family="sans-serif" font-size="46" font-weight="bold" text-anchor="middle" fill="#ffffff">A</text>
+</svg>
