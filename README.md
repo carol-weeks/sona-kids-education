@@ -40,6 +40,10 @@ strong security, and a forgotten one cannot be recovered.
   to choose an answer, and the **right arrow** for the next card. **F1** is help and **F5**
   repeats the last message.
 * Large text to start with, and three high contrast color choices.
+* For children who cannot hear well: every message is also shown on screen, and on Android and
+  Windows the newest message stays in view at the bottom of the window.
+* On Android the app follows the phone's own text size setting.
+* Dots and stars drawn for the eyes are hidden from screen readers, which hear the number instead.
 
 ## Run or install on NixOS
 
