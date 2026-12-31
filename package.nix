@@ -11,6 +11,7 @@
 , speechd
 , espeak-ng
 , gst_all_1
+, ffmpeg-headless
 }:
 
 let
@@ -25,7 +26,7 @@ stdenv.mkDerivation {
     fileset = lib.fileset.unions [ ./sona_kids_education ./data ./README.md ./LICENSE ];
   };
 
-  nativeBuildInputs = [ wrapGAppsHook3 gobject-introspection ];
+  nativeBuildInputs = [ wrapGAppsHook3 gobject-introspection ffmpeg-headless ];
   buildInputs = [
     gtk3
     at-spi2-core
@@ -46,6 +47,10 @@ stdenv.mkDerivation {
     mkdir -p $out/share/sona-kids-education $out/bin \
              $out/share/applications $out/share/doc/sona-kids-education
     cp -r sona_kids_education $out/share/sona-kids-education/
+    # The recorded stories are uncompressed on Linux: 24-bit, 48,000 Hz, stereo.
+    chmod -R u+w $out/share/sona-kids-education
+    find $out/share/sona-kids-education -name '*.ogg' -print0 | xargs -0 -n 8 -P $NIX_BUILD_CORES sh -c 'for f; do
+      ffmpeg -nostdin -v error -i "$f" -af "pan=stereo|c0=c0|c1=c0" -ar 48000 -c:a pcm_s24le "''${f%.ogg}.wav" && rm "$f" || exit 255; done' _
     install -Dm644 data/org.sona.KidsEducation.desktop \
       $out/share/applications/org.sona.KidsEducation.desktop
     install -Dm644 data/org.sona.KidsEducation.svg \

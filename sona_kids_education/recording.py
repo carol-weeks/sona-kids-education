@@ -29,8 +29,9 @@ def slug(title):
 
 
 def path_of(narrator, title, page):
-    return os.path.join(FOLDER, narrator, "%s-%d.ogg" % (slug(title),
-                                                         page + 1))
+    """The uncompressed .wav if it was installed that way, else the .ogg."""
+    name = os.path.join(FOLDER, narrator, "%s-%d" % (slug(title), page + 1))
+    return name + (".wav" if os.path.exists(name + ".wav") else ".ogg")
 
 
 class Player:
